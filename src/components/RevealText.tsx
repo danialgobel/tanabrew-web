@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useInView } from "framer-motion";
 
 interface RevealTextProps {
   children: ReactNode;
@@ -8,21 +8,32 @@ interface RevealTextProps {
 }
 
 /**
- * Calm masked slide-up reveal (~0.95s ease-out) following animation-vocabulary.
- * Runs once when entering viewport and uses GPU transform + opacity only.
+ * Reliable scroll-triggered reveal.
+ * Observes a stationary outer wrapper (never shifted off-box) and includes
+ * a visibility safeguard so content can never remain stuck invisible.
  */
 export function RevealText({ children, className = "", delay = 0 }: RevealTextProps) {
+  const outerRef = useRef<HTMLDivElement | null>(null);
+  const inView = useInView(outerRef, { once: true, amount: 0.04 });
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    if (inView) {
+      setRevealed(true);
+    }
+  }, [inView]);
+
   return (
-    <div className={`overflow-hidden ${className}`}>
+    <div ref={outerRef} className={className}>
       <motion.div
-        initial={{ opacity: 0, y: "105%" }}
-        whileInView={{ opacity: 1, y: "0%" }}
-        viewport={{ once: true, amount: 0.15 }}
+        initial={{ opacity: 0, y: 24 }}
+        animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
         transition={{
-          duration: 0.95,
+          duration: 1.05,
           delay,
           ease: [0.22, 1, 0.36, 1],
         }}
+        className="pb-1"
       >
         {children}
       </motion.div>

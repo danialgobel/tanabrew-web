@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { motion, useInView } from "framer-motion";
 import { Search, RefreshCw, AlertCircle, Package, Plus } from "lucide-react";
 import { formatRupiah, isCoffeeBeanProduct, type PublicProduct } from "@/lib/storeApi";
 import { ProductDetailModal } from "@/components/ProductDetailModal";
@@ -46,7 +46,20 @@ interface ProductCardProps {
   onOpenDetail: (product: PublicProduct) => void;
 }
 
-function ProductCard({ product, index, onAddToCart, onOpenDetail }: ProductCardProps) {
+const ProductCard = memo(function ProductCard({
+  product,
+  index,
+  onAddToCart,
+  onOpenDetail,
+}: ProductCardProps) {
+  const cardRef = useRef<HTMLElement | null>(null);
+  const inView = useInView(cardRef, { once: true, amount: 0.02 });
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (inView) setVisible(true);
+  }, [inView]);
+
   const outOfStock = product.total_stok <= 0;
   const brewBadge = getBrewBadge(product);
   const isCoffee = isCoffeeBeanProduct(product);
@@ -55,107 +68,106 @@ function ProductCard({ product, index, onAddToCart, onOpenDetail }: ProductCardP
     (outOfStock ? "Stok habis sementara" : `Tersedia: ${product.total_stok}`);
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 26, scale: 0.97 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={{
-        duration: 0.85,
-        delay: Math.min((index % 4) * 0.11, 0.33),
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      className={`group flex flex-col ${outOfStock ? "opacity-75" : ""}`}
-    >
-      {/* Borderless Minimalist 1:1 Image Container */}
-      <button
-        type="button"
-        onClick={() => onOpenDetail(product)}
-        aria-label={`Lihat detail ${product.nama_barang}`}
-        className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#EAE5DC] text-left"
+    <article ref={cardRef} className="flex flex-col">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+        transition={{
+          duration: 0.95,
+          delay: Math.min((index % 4) * 0.1, 0.3),
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        className={`group flex flex-1 flex-col ${outOfStock ? "opacity-75" : ""}`}
       >
-        {product.image_url ? (
-          <img
-            src={product.image_url}
-            alt={product.nama_barang}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-          />
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center transition-transform duration-700 ease-out group-hover:scale-[1.04]">
-            <p className="font-display text-sm sm:text-base font-normal text-[#00381E]/85 leading-snug line-clamp-3">
-              {product.nama_barang}
-            </p>
-            <span className="mt-1.5 text-[10px] text-[#3E5244]/70">Klik untuk detail</span>
-          </div>
-        )}
-
-        {brewBadge && (
-          <span
-            className={`absolute top-2.5 right-2.5 rounded px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider ${brewBadge.style}`}
-          >
-            {brewBadge.label}
-          </span>
-        )}
-
-        <span
-          className={`absolute bottom-2.5 left-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-medium ${
-            outOfStock
-              ? "bg-red-600/90 text-white"
-              : "bg-white/90 text-[#00381E] backdrop-blur-sm"
-          }`}
-        >
-          {outOfStock ? "Habis" : `Stok ${product.total_stok}`}
-        </span>
-      </button>
-
-      {/* Clean Minimalist Meta */}
-      <div className="flex flex-1 flex-col pt-3 space-y-1">
+        {/* Borderless Minimalist 1:1 Image Container */}
         <button
           type="button"
           onClick={() => onOpenDetail(product)}
-          className="text-left focus:outline-none"
+          aria-label={`Lihat detail ${product.nama_barang}`}
+          className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#EAE5DC] text-left"
         >
-          <h3 className="font-display text-base sm:text-lg font-normal text-[#111A14] leading-snug line-clamp-2 group-hover:text-[#00512C] transition-colors">
-            {product.nama_barang}
-          </h3>
+          {product.image_url ? (
+            <img
+              src={product.image_url}
+              alt={product.nama_barang}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+            />
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center transition-transform duration-700 ease-out group-hover:scale-[1.03]">
+              <p className="font-display text-sm sm:text-base font-normal text-[#00381E]/85 leading-snug line-clamp-3">
+                {product.nama_barang}
+              </p>
+              <span className="mt-1.5 text-[10px] text-[#3E5244]/70">Klik untuk detail</span>
+            </div>
+          )}
+
+          {brewBadge && (
+            <span
+              className={`absolute top-2.5 right-2.5 rounded px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider ${brewBadge.style}`}
+            >
+              {brewBadge.label}
+            </span>
+          )}
+
+          <span
+            className={`absolute bottom-2.5 left-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-medium ${
+              outOfStock
+                ? "bg-red-600 text-white"
+                : "bg-white/95 text-[#00381E]"
+            }`}
+          >
+            {outOfStock ? "Habis" : `Stok ${product.total_stok}`}
+          </span>
         </button>
 
-        <p className="text-xs text-[#3E5244] line-clamp-1">{subtitle}</p>
-
-        <div className="mt-auto pt-2 flex items-center justify-between gap-2">
-          <span className="text-sm sm:text-base font-semibold tabular-nums text-[#00381E]">
-            {formatRupiah(product.harga)}
-          </span>
-
-          <motion.button
+        {/* Clean Minimalist Meta */}
+        <div className="flex flex-1 flex-col pt-3 space-y-1">
+          <button
             type="button"
-            disabled={outOfStock}
-            whileTap={outOfStock ? undefined : { scale: 0.84 }}
-            transition={{ duration: 0.25, ease: [0.34, 1.56, 0.64, 1] }}
-            onClick={() => {
-              if (isCoffee) {
-                onOpenDetail(product);
-              } else {
-                onAddToCart(product, 1, "");
-              }
-            }}
-            aria-label={
-              outOfStock
-                ? `${product.nama_barang} stok habis`
-                : isCoffee
-                ? `Pilih gilingan dan pesan ${product.nama_barang}`
-                : `Tambah ${product.nama_barang} ke pesanan`
-            }
-            title={isCoffee ? "Pilih gilingan & pesan" : "Tambah ke pesanan"}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#00381E] text-white hover:bg-[#00512C] transition-colors disabled:bg-[#DCEADF] disabled:text-[#3E5244] disabled:cursor-not-allowed"
+            onClick={() => onOpenDetail(product)}
+            className="text-left focus:outline-none"
           >
-            <Plus size={16} />
-          </motion.button>
+            <h3 className="font-display text-base sm:text-lg font-normal text-[#111A14] leading-snug line-clamp-2 group-hover:text-[#00512C] transition-colors">
+              {product.nama_barang}
+            </h3>
+          </button>
+
+          <p className="text-xs text-[#3E5244] line-clamp-1">{subtitle}</p>
+
+          <div className="mt-auto pt-2 flex items-center justify-between gap-2">
+            <span className="text-sm sm:text-base font-semibold tabular-nums text-[#00381E]">
+              {formatRupiah(product.harga)}
+            </span>
+
+            <button
+              type="button"
+              disabled={outOfStock}
+              onClick={() => {
+                if (isCoffee) {
+                  onOpenDetail(product);
+                } else {
+                  onAddToCart(product, 1, "");
+                }
+              }}
+              aria-label={
+                outOfStock
+                  ? `${product.nama_barang} stok habis`
+                  : isCoffee
+                  ? `Pilih gilingan dan pesan ${product.nama_barang}`
+                  : `Tambah ${product.nama_barang} ke pesanan`
+              }
+              title={isCoffee ? "Pilih gilingan & pesan" : "Tambah ke pesanan"}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#00381E] text-white hover:bg-[#00512C] active:scale-90 transition-all duration-200 disabled:bg-[#DCEADF] disabled:text-[#3E5244] disabled:cursor-not-allowed"
+            >
+              <Plus size={16} />
+            </button>
+          </div>
         </div>
-      </div>
-    </motion.article>
+      </motion.div>
+    </article>
   );
-}
+});
 
 export function ProductCatalogSection({
   products,
@@ -229,16 +241,18 @@ export function ProductCatalogSection({
               </p>
             </RevealText>
             <RevealText delay={0.14}>
-              <h2 className="font-display text-3xl sm:text-5xl lg:text-[3.4rem] font-normal tracking-tight leading-[1.06] text-[#00381E]">
+              <h2 className="font-display text-3xl sm:text-5xl lg:text-[3.4rem] font-normal tracking-tight leading-[1.15] sm:leading-[1.15] lg:leading-[1.12] text-[#00381E]">
                 Kopi &amp; produk pilihan kami
               </h2>
             </RevealText>
           </div>
 
-          <RevealText delay={0.22} className="lg:col-span-5 space-y-3">
-            <p className="text-sm sm:text-base text-[#3E5244] leading-relaxed">
-              Produk tersedia kami tampilkan di urutan teratas. Klik kartu produk untuk melihat detail atau memilih gilingan kopi.
-            </p>
+          <div className="lg:col-span-5 space-y-3">
+            <RevealText delay={0.2}>
+              <p className="text-sm sm:text-base text-[#3E5244] leading-relaxed">
+                Produk tersedia kami tampilkan di urutan teratas. Klik kartu produk untuk melihat detail atau memilih gilingan kopi.
+              </p>
+            </RevealText>
             <div className="relative">
               <Search
                 size={17}
@@ -255,7 +269,7 @@ export function ProductCatalogSection({
                 className="w-full min-h-[44px] rounded-xl border border-[#00381E]/25 bg-white pl-10 pr-4 text-sm text-[#111A14] placeholder:text-[#3E5244]/75"
               />
             </div>
-          </RevealText>
+          </div>
         </div>
 
         {!loading && !error && products.length > 0 && (
@@ -281,7 +295,7 @@ export function ProductCatalogSection({
                     {active && (
                       <motion.span
                         layoutId="catalog-filter-pill"
-                        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                         className="absolute inset-0 rounded-full bg-[#00381E]"
                       />
                     )}
@@ -377,7 +391,7 @@ export function ProductCatalogSection({
               <div key={categoryName} className="space-y-5">
                 <RevealText>
                   <div className="flex items-baseline justify-between border-b border-[#00381E]/15 pb-2.5">
-                    <h3 className="font-display text-2xl sm:text-3xl font-normal tracking-tight text-[#00381E]">
+                    <h3 className="font-display text-2xl sm:text-3xl font-normal tracking-tight leading-[1.15] text-[#00381E]">
                       {categoryName}
                     </h3>
                     <span className="text-xs font-medium text-[#3E5244]">

@@ -114,8 +114,8 @@ export function CartDrawer({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.35 }}
-          className="fixed inset-0 z-50 flex justify-end bg-[#111A14]/65 backdrop-blur-sm"
+          transition={{ duration: 0.38 }}
+          className="fixed inset-0 z-50 flex justify-end bg-[#111A14]/75"
           role="dialog"
           aria-modal="true"
           aria-label="Keranjang Pesanan Tanabrew"
@@ -126,8 +126,8 @@ export function CartDrawer({
             initial={{ x: "100%" }}
             animate={{ x: "0%" }}
             exit={{ x: "100%" }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex h-full w-full max-w-md flex-col bg-[#F4F7F3] text-[#111A14] shadow-2xl"
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="relative flex h-full w-full max-w-md flex-col bg-[#F4F7F3] text-[#111A14] shadow-2xl will-change-transform"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-[#00381E]/15 bg-[#00381E] px-5 py-4 text-white">

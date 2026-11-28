@@ -56,8 +56,8 @@ export function ProductDetailModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.35 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#111A14]/65 p-4 backdrop-blur-sm"
+          transition={{ duration: 0.38 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#111A14]/75 p-3 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-label={`Detail produk ${product.nama_barang}`}
@@ -65,25 +65,25 @@ export function ProductDetailModal({
         >
           <motion.div
             key="detail-panel"
-            initial={{ opacity: 0, y: 20, scale: 0.96 }}
+            initial={{ opacity: 0, y: 22, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
-            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[24px] border border-[#00381E]/15 bg-[#F4F7F3] text-[#111A14] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Tutup detail produk"
-          className="absolute right-4 top-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#00381E]/20 bg-white/90 text-[#111A14] hover:bg-[#DCEADF] transition-colors"
-        >
-          <X size={20} />
-        </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Tutup detail produk"
+              className="absolute right-3.5 top-3.5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#00381E]/20 bg-white text-[#111A14] hover:bg-[#DCEADF] transition-colors"
+            >
+              <X size={18} />
+            </button>
 
-        <div className="grid grid-cols-1 md:grid-cols-12">
-          <div className="md:col-span-5 bg-[#f4f1ec]">
-            <div className="aspect-[4/5] w-full overflow-hidden">
+            <div className="grid grid-cols-1 md:grid-cols-12">
+              <div className="md:col-span-5 bg-[#EAE5DC]">
+                <div className="h-44 sm:h-52 md:h-full md:aspect-[4/5] w-full overflow-hidden">
               {product.image_url ? (
                 <img
                   src={product.image_url}

@@ -51,7 +51,7 @@ export function App() {
     void loadProducts();
   }, [loadProducts]);
 
-  const handleAddToCart = (product: PublicProduct, qty: number, grind = "") => {
+  const handleAddToCart = useCallback((product: PublicProduct, qty: number, grind = "") => {
     setCart((prev) => {
       const existing = prev.find(
         (item) => item.product.id === product.id && item.grind === grind
@@ -68,27 +68,34 @@ export function App() {
       return [...prev, { product, jumlah: qty, grind }];
     });
     setCartOpen(true);
-  };
+  }, []);
 
-  const handleUpdateQty = (productId: string, grind: string, nextQty: number) => {
-    if (nextQty <= 0) {
-      handleRemoveItem(productId, grind);
-      return;
-    }
-    setCart((prev) =>
-      prev.map((item) => {
-        if (item.product.id !== productId || item.grind !== grind) return item;
-        const maxStock = item.product.total_stok > 0 ? item.product.total_stok : 99;
-        return { ...item, jumlah: Math.min(nextQty, maxStock) };
-      })
-    );
-  };
-
-  const handleRemoveItem = (productId: string, grind: string) => {
+  const handleRemoveItem = useCallback((productId: string, grind: string) => {
     setCart((prev) =>
       prev.filter((item) => !(item.product.id === productId && item.grind === grind))
     );
-  };
+  }, []);
+
+  const handleUpdateQty = useCallback(
+    (productId: string, grind: string, nextQty: number) => {
+      if (nextQty <= 0) {
+        handleRemoveItem(productId, grind);
+        return;
+      }
+      setCart((prev) =>
+        prev.map((item) => {
+          if (item.product.id !== productId || item.grind !== grind) return item;
+          const maxStock = item.product.total_stok > 0 ? item.product.total_stok : 99;
+          return { ...item, jumlah: Math.min(nextQty, maxStock) };
+        })
+      );
+    },
+    [handleRemoveItem]
+  );
+
+  const handleOpenCart = useCallback(() => setCartOpen(true), []);
+  const handleCloseCart = useCallback(() => setCartOpen(false), []);
+  const handleClearCart = useCallback(() => setCart([]), []);
 
   const cartCount = cart.reduce((sum, item) => sum + item.jumlah, 0);
   const cartTotal = cart.reduce(
@@ -98,7 +105,7 @@ export function App() {
 
   return (
     <div id="top" className="relative min-h-screen bg-[#F4F7F3] text-[#111A14]">
-      <Navbar cartCount={cartCount} onOpenCart={() => setCartOpen(true)} />
+      <Navbar cartCount={cartCount} onOpenCart={handleOpenCart} />
 
       <main className={`relative ${cartCount > 0 ? "pb-20 sm:pb-0" : ""}`}>
         {/* Hero Section */}
@@ -109,11 +116,11 @@ export function App() {
           <motion.div
             aria-hidden="true"
             style={{ y: heroBgY, scale: heroBgScale }}
-            className="absolute inset-0"
+            className="absolute inset-0 will-change-transform"
           >
             <img
               src="/images/hero-roastery.jpg"
-              alt="Seduhan kopi specialty dan biji kopi sangrai Tanabrew (visual sementara)"
+              alt="Seduhan kopi specialty dan biji kopi sangrai Tanabrew"
               className="h-full w-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#002614]/92 via-[#00381E]/75 to-[#002614]/45" />
@@ -121,74 +128,52 @@ export function App() {
 
           <div className="relative z-10 mx-auto w-full max-w-7xl flex-1 flex flex-col justify-center px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
             <div className="max-w-3xl space-y-6">
-              <div className="overflow-hidden">
-                <motion.p
-                  initial={{ opacity: 0, y: "105%" }}
-                  animate={{ opacity: 1, y: "0%" }}
-                  transition={{ duration: 0.95, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-                  className="inline-block rounded-md border border-white/25 bg-[#00381E]/80 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-[#DCEADF]"
-                >
-                  Tanabrew Roastery Indonesia
-                </motion.p>
-              </div>
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1.0, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+                className="inline-block rounded-md border border-white/25 bg-[#00381E]/80 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-[#DCEADF]"
+              >
+                Tanabrew Roastery Indonesia
+              </motion.p>
 
-              <div className="space-y-1">
-                <div className="overflow-hidden">
-                  <motion.h1
-                    initial={{ opacity: 0, y: "105%" }}
-                    animate={{ opacity: 1, y: "0%" }}
-                    transition={{ duration: 1.0, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                    className="font-display text-[clamp(2.6rem,7.2vw,5.4rem)] font-normal tracking-tight leading-[1.02] text-white"
-                  >
-                    Kopi segar pilihan dari
-                  </motion.h1>
-                </div>
-                <div className="overflow-hidden">
-                  <motion.p
-                    initial={{ opacity: 0, y: "105%" }}
-                    animate={{ opacity: 1, y: "0%" }}
-                    transition={{ duration: 1.0, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
-                    className="font-display text-[clamp(2.6rem,7.2vw,5.4rem)] font-normal tracking-tight leading-[1.02] text-white"
-                  >
-                    roastery kami
-                  </motion.p>
-                </div>
-              </div>
+              <motion.h1
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1.15, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="font-display text-[clamp(2.5rem,7vw,5.2rem)] font-normal tracking-tight leading-[1.16] pb-1 text-white"
+              >
+                Kopi segar pilihan dari roastery kami
+              </motion.h1>
 
-              <div className="overflow-hidden">
-                <motion.p
-                  initial={{ opacity: 0, y: "105%" }}
-                  animate={{ opacity: 1, y: "0%" }}
-                  transition={{ duration: 0.95, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                  className="max-w-xl text-base sm:text-lg text-[#F4F7F3] leading-relaxed"
-                >
-                  Pilih biji kopi dan produk seduh favorit Anda, cek stok aktif secara langsung, dan selesaikan pemesanan bersama tim kami lewat WhatsApp.
-                </motion.p>
-              </div>
+              <motion.p
+                initial={{ opacity: 0, y: 22 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1.1, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                className="max-w-xl text-base sm:text-lg text-[#F4F7F3] leading-relaxed"
+              >
+                Pilih biji kopi dan produk seduh favorit Anda, cek stok aktif secara langsung, dan selesaikan pemesanan bersama tim kami lewat WhatsApp.
+              </motion.p>
 
-              <div className="overflow-hidden pt-2">
-                <motion.div
-                  initial={{ opacity: 0, y: "105%" }}
-                  animate={{ opacity: 1, y: "0%" }}
-                  transition={{ duration: 0.95, delay: 0.64, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex flex-wrap items-center gap-3"
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1.05, delay: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-wrap items-center gap-3 pt-2"
+              >
+                <a
+                  href="#katalog"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-lg bg-[#D98A2B] px-6 py-3 text-sm font-bold text-[#111A14] hover:brightness-95 active:scale-95 transition-all"
                 >
-                  <motion.a
-                    whileTap={{ scale: 0.96 }}
-                    href="#katalog"
-                    className="inline-flex min-h-[48px] items-center justify-center rounded-lg bg-[#D98A2B] px-6 py-3 text-sm font-bold text-[#111A14] hover:brightness-95 transition-all"
-                  >
-                    Lihat Katalog Kopi
-                  </motion.a>
-                  <motion.a
-                    whileTap={{ scale: 0.96 }}
-                    href="#tentang"
-                    className="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-white/40 bg-[#00381E]/60 px-6 py-3 text-sm font-medium text-white hover:bg-[#00381E] transition-colors"
-                  >
-                    Tentang Tanabrew
-                  </motion.a>
-                </motion.div>
-              </div>
+                  Lihat Katalog Kopi
+                </a>
+                <a
+                  href="#tentang"
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-white/40 bg-[#00381E]/60 px-6 py-3 text-sm font-medium text-white hover:bg-[#00381E] active:scale-95 transition-all"
+                >
+                  Tentang Tanabrew
+                </a>
+              </motion.div>
             </div>
           </div>
 
@@ -217,7 +202,7 @@ export function App() {
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#00512C]">
                   Eceran &amp; Suplai Kedai (B2B)
                 </p>
-                <h2 className="font-display text-3xl sm:text-5xl font-normal tracking-tight leading-[1.06] text-[#00381E]">
+                <h2 className="font-display text-3xl sm:text-5xl font-normal tracking-tight leading-[1.15] sm:leading-[1.15] text-[#00381E]">
                   Butuh harga khusus kafe atau rekomendasi biji?
                 </h2>
                 <p className="text-sm sm:text-base text-[#3E5244] leading-relaxed">
@@ -345,10 +330,10 @@ export function App() {
       <CartDrawer
         open={cartOpen}
         items={cart}
-        onClose={() => setCartOpen(false)}
+        onClose={handleCloseCart}
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}
-        onClearCart={() => setCart([])}
+        onClearCart={handleClearCart}
       />
     </div>
   );

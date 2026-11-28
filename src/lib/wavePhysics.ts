@@ -7,8 +7,8 @@
  */
 
 export const POINT_COUNT = 5;
-const VISCOSITY = 12;
-const DAMPING = 0.09;
+const VISCOSITY = 9;
+const DAMPING = 0.085;
 const MAX_FORCE = 26;
 const MIN_FORCE = 8;
 const MAX_DISPLACEMENT_BASE = 46;

@@ -52,7 +52,7 @@ export function LocationsSection() {
               </p>
             </RevealText>
             <RevealText delay={0.14}>
-              <h2 className="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-normal tracking-tight leading-[1.06] text-[#00381E]">
+              <h2 className="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-normal tracking-tight leading-[1.15] sm:leading-[1.15] lg:leading-[1.12] text-[#00381E]">
                 Hadir di Yogyakarta &amp; Lombok
               </h2>
             </RevealText>
@@ -87,7 +87,7 @@ export function LocationsSection() {
                     </div>
                     <motion.span
                       animate={{ rotate: isOpen ? 180 : 0 }}
-                      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                       className="shrink-0 text-[#00381E]"
                     >
                       <ChevronDown size={20} />
@@ -101,14 +101,14 @@ export function LocationsSection() {
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
                         className="overflow-hidden"
                       >
                         <motion.div
                           initial={{ y: -8 }}
                           animate={{ y: 0 }}
                           exit={{ y: -8 }}
-                          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                           className="border-t border-[#00381E]/10 px-5 py-4 space-y-3 bg-[#F4F7F3]/60 text-sm text-[#111A14]"
                         >
                           <p className="text-[#3E5244]">{loc.notes}</p>

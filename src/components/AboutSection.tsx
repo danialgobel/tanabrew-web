@@ -46,7 +46,7 @@ export function AboutSection() {
             </RevealText>
 
             <RevealText delay={0.14}>
-              <h2 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-normal tracking-tight leading-[1.06] text-white">
+              <h2 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-normal tracking-tight leading-[1.15] sm:leading-[1.15] lg:leading-[1.12] text-white">
                 Disangrai rapi untuk seduhan harian &amp; kedai kopi
               </h2>
             </RevealText>
