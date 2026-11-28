@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Search, RefreshCw, AlertCircle, Package } from "lucide-react";
+import { Search, RefreshCw, AlertCircle, Package, Plus } from "lucide-react";
 import { formatRupiah, isCoffeeBeanProduct, type PublicProduct } from "@/lib/storeApi";
 import { ProductDetailModal } from "@/components/ProductDetailModal";
 import { RevealText } from "@/components/RevealText";
@@ -13,16 +13,30 @@ interface ProductCatalogSectionProps {
   onAddToCart: (product: PublicProduct, qty: number, grind: string) => void;
 }
 
-/** Derive brew-type badge from brew_type, kategori, or divisi label. */
+/** Derive brew-type badge from brew_type or product name. */
 function getBrewBadge(product: PublicProduct): { label: string; style: string } | null {
   const src = `${product.brew_type || ""} ${product.nama_barang}`.toLowerCase();
   if (product.brew_type === "espresso" || src.includes("espresso")) {
     return { label: "ESPRESSO", style: "bg-[#111A14] text-[#D98A2B]" };
   }
-  if (product.brew_type === "filter" || src.includes("filter") || src.includes("pour") || src.includes("v60")) {
+  if (
+    product.brew_type === "filter" ||
+    src.includes("filter") ||
+    src.includes("pour") ||
+    src.includes("v60")
+  ) {
     return { label: "FILTER", style: "bg-[#f0e6d3] text-[#7a5c38]" };
   }
   return null;
+}
+
+function sortByAvailability(list: PublicProduct[]): PublicProduct[] {
+  return [...list].sort((a, b) => {
+    const aReady = a.total_stok > 0 ? 0 : 1;
+    const bReady = b.total_stok > 0 ? 0 : 1;
+    if (aReady !== bReady) return aReady - bReady;
+    return a.nama_barang.localeCompare(b.nama_barang, "id");
+  });
 }
 
 interface ProductCardProps {
@@ -36,122 +50,88 @@ function ProductCard({ product, index, onAddToCart, onOpenDetail }: ProductCardP
   const outOfStock = product.total_stok <= 0;
   const brewBadge = getBrewBadge(product);
   const isCoffee = isCoffeeBeanProduct(product);
-  const notesList = product.tasting_notes
-    ? product.tasting_notes
-        .split(",")
-        .map((n) => n.trim())
-        .filter(Boolean)
-        .slice(0, 2)
-    : [];
+  const subtitle =
+    [product.origin_region, product.roast_profile].filter(Boolean).join(" / ") ||
+    (outOfStock ? "Stok habis sementara" : `Tersedia: ${product.total_stok}`);
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 26, scale: 0.97 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.08 }}
       transition={{
-        duration: 0.36,
-        delay: Math.min((index % 4) * 0.05, 0.15),
-        ease: [0.16, 1, 0.3, 1],
+        duration: 0.85,
+        delay: Math.min((index % 4) * 0.11, 0.33),
+        ease: [0.22, 1, 0.36, 1],
       }}
-      className="flex flex-col rounded-2xl border border-[#00381E]/10 bg-white overflow-hidden shadow-[0_4px_14px_rgba(0,56,30,0.06)] hover:shadow-[0_10px_26px_rgba(0,56,30,0.11)] transition-shadow"
+      className={`group flex flex-col ${outOfStock ? "opacity-75" : ""}`}
     >
-      {/* Image — 1:1 square ratio, cream background */}
+      {/* Borderless Minimalist 1:1 Image Container */}
       <button
         type="button"
         onClick={() => onOpenDetail(product)}
         aria-label={`Lihat detail ${product.nama_barang}`}
-        className="relative aspect-square w-full overflow-hidden bg-[#f4f1ec] group text-left"
+        className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#EAE5DC] text-left"
       >
         {product.image_url ? (
           <img
             src={product.image_url}
             alt={product.nama_barang}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-[500ms] ease-out group-hover:scale-[1.04]"
+            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-[#3E5244] px-3 text-center">
-            <div className="rounded-xl border border-[#00381E]/15 px-3 py-2.5 bg-white/75">
-              <p className="font-display text-xs sm:text-sm font-bold uppercase tracking-wide text-[#00381E] leading-tight line-clamp-2">
-                {product.nama_barang}
-              </p>
-            </div>
-            <span className="text-[10px] text-[#3E5244]/70">Belum ada foto</span>
+          <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center transition-transform duration-700 ease-out group-hover:scale-[1.04]">
+            <p className="font-display text-sm sm:text-base font-normal text-[#00381E]/85 leading-snug line-clamp-3">
+              {product.nama_barang}
+            </p>
+            <span className="mt-1.5 text-[10px] text-[#3E5244]/70">Klik untuk detail</span>
           </div>
         )}
 
-        {/* Top-right: brew type */}
         {brewBadge && (
           <span
-            className={`absolute top-2 right-2 rounded px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider ${brewBadge.style}`}
+            className={`absolute top-2.5 right-2.5 rounded px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider ${brewBadge.style}`}
           >
             {brewBadge.label}
           </span>
         )}
 
-        {/* Bottom-left: stok live pill */}
         <span
-          className={`absolute bottom-2 left-2 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+          className={`absolute bottom-2.5 left-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-medium ${
             outOfStock
-              ? "bg-red-600 text-white"
-              : "bg-[#00381E]/90 text-white backdrop-blur-sm"
+              ? "bg-red-600/90 text-white"
+              : "bg-white/90 text-[#00381E] backdrop-blur-sm"
           }`}
         >
           {outOfStock ? "Habis" : `Stok ${product.total_stok}`}
         </span>
       </button>
 
-      {/* Card body */}
-      <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
-        <div className="space-y-0.5">
-          <h3 className="font-display text-sm sm:text-base font-bold uppercase tracking-tight text-[#111A14] leading-snug line-clamp-2">
+      {/* Clean Minimalist Meta */}
+      <div className="flex flex-1 flex-col pt-3 space-y-1">
+        <button
+          type="button"
+          onClick={() => onOpenDetail(product)}
+          className="text-left focus:outline-none"
+        >
+          <h3 className="font-display text-base sm:text-lg font-normal text-[#111A14] leading-snug line-clamp-2 group-hover:text-[#00512C] transition-colors">
             {product.nama_barang}
           </h3>
-          {(product.origin_region || product.roast_profile) && (
-            <p className="text-[11px] text-[#3E5244] line-clamp-1">
-              {[product.origin_region, product.roast_profile].filter(Boolean).join(" / ")}
-            </p>
-          )}
-        </div>
+        </button>
 
-        {notesList.length > 0 && (
-          <div className="flex flex-wrap gap-1">
-            {notesList.map((note) => (
-              <span
-                key={note}
-                className="rounded-full border border-[#00381E]/15 bg-[#F4F7F3] px-2 py-0.5 text-[10px] font-medium text-[#00381E]"
-              >
-                {note}
-              </span>
-            ))}
-          </div>
-        )}
+        <p className="text-xs text-[#3E5244] line-clamp-1">{subtitle}</p>
 
-        {product.web_description && (
-          <p className="text-xs text-[#3E5244] leading-relaxed line-clamp-2">
-            {product.web_description}
-          </p>
-        )}
+        <div className="mt-auto pt-2 flex items-center justify-between gap-2">
+          <span className="text-sm sm:text-base font-semibold tabular-nums text-[#00381E]">
+            {formatRupiah(product.harga)}
+          </span>
 
-        {/* Price + Action row */}
-        <div className="mt-auto space-y-2 border-t border-[#00381E]/10 pt-2.5">
-          <div className="flex items-baseline justify-between gap-1">
-            <span className="font-display text-base sm:text-lg font-bold tabular-nums text-[#00381E]">
-              {formatRupiah(product.harga)}
-            </span>
-            <button
-              type="button"
-              onClick={() => onOpenDetail(product)}
-              className="text-[11px] font-bold text-[#00512C] hover:underline"
-            >
-              Detail
-            </button>
-          </div>
-
-          <button
+          <motion.button
             type="button"
             disabled={outOfStock}
+            whileTap={outOfStock ? undefined : { scale: 0.84 }}
+            transition={{ duration: 0.25, ease: [0.34, 1.56, 0.64, 1] }}
             onClick={() => {
               if (isCoffee) {
                 onOpenDetail(product);
@@ -159,10 +139,18 @@ function ProductCard({ product, index, onAddToCart, onOpenDetail }: ProductCardP
                 onAddToCart(product, 1, "");
               }
             }}
-            className="w-full min-h-[38px] sm:min-h-[42px] rounded-lg bg-[#00381E] px-3 py-2 text-xs sm:text-sm font-bold text-white hover:bg-[#00512C] transition-colors disabled:bg-[#DCEADF] disabled:text-[#3E5244] disabled:cursor-not-allowed"
+            aria-label={
+              outOfStock
+                ? `${product.nama_barang} stok habis`
+                : isCoffee
+                ? `Pilih gilingan dan pesan ${product.nama_barang}`
+                : `Tambah ${product.nama_barang} ke pesanan`
+            }
+            title={isCoffee ? "Pilih gilingan & pesan" : "Tambah ke pesanan"}
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#00381E] text-white hover:bg-[#00512C] transition-colors disabled:bg-[#DCEADF] disabled:text-[#3E5244] disabled:cursor-not-allowed"
           >
-            {outOfStock ? "Stok Habis" : isCoffee ? "Pilih & Pesan" : "Tambah"}
-          </button>
+            <Plus size={16} />
+          </motion.button>
         </div>
       </div>
     </motion.article>
@@ -178,6 +166,7 @@ export function ProductCatalogSection({
 }: ProductCatalogSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState("Semua");
   const [searchQuery, setSearchQuery] = useState("");
+  const [inStockOnly, setInStockOnly] = useState(false);
   const [detailProduct, setDetailProduct] = useState<PublicProduct | null>(null);
 
   const categories = useMemo(() => {
@@ -194,18 +183,20 @@ export function ProductCatalogSection({
 
   const filteredProducts = useMemo(() => {
     const kw = searchQuery.trim().toLowerCase();
-    return products.filter((product) => {
+    const list = products.filter((product) => {
       const catMatch =
         selectedCategory === "Semua" || product.kategori === selectedCategory;
+      const stockMatch = !inStockOnly || product.total_stok > 0;
       const kwMatch =
         !kw ||
         product.nama_barang.toLowerCase().includes(kw) ||
         product.web_description.toLowerCase().includes(kw) ||
         (product.origin_region || "").toLowerCase().includes(kw) ||
         (product.tasting_notes || "").toLowerCase().includes(kw);
-      return catMatch && kwMatch;
+      return catMatch && stockMatch && kwMatch;
     });
-  }, [products, selectedCategory, searchQuery]);
+    return sortByAvailability(list);
+  }, [products, selectedCategory, inStockOnly, searchQuery]);
 
   const groupedByCategory = useMemo(() => {
     const map = new Map<string, PublicProduct[]>();
@@ -229,20 +220,24 @@ export function ProductCatalogSection({
       id="katalog"
       className="bg-[#F4F7F3] text-[#111A14] pt-10 pb-20 sm:pt-14 sm:pb-24"
     >
-      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 space-y-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-          <RevealText className="lg:col-span-7 space-y-2.5">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#00512C]">
-              Katalog Stok Langsung
-            </p>
-            <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold uppercase tracking-tight leading-[0.95] text-[#00381E]">
-              Kopi &amp; Produk Pilihan Kami
-            </h2>
-          </RevealText>
+          <div className="lg:col-span-7 space-y-2.5">
+            <RevealText>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#00512C]">
+                Katalog Stok Langsung
+              </p>
+            </RevealText>
+            <RevealText delay={0.14}>
+              <h2 className="font-display text-3xl sm:text-5xl lg:text-[3.4rem] font-normal tracking-tight leading-[1.06] text-[#00381E]">
+                Kopi &amp; produk pilihan kami
+              </h2>
+            </RevealText>
+          </div>
 
-          <RevealText delay={0.08} className="lg:col-span-5 space-y-3">
+          <RevealText delay={0.22} className="lg:col-span-5 space-y-3">
             <p className="text-sm sm:text-base text-[#3E5244] leading-relaxed">
-              Stok tersinkron langsung dengan roastery Tanabrew. Pilih kategori produk lalu lanjutkan pemesanan ke WhatsApp.
+              Produk tersedia kami tampilkan di urutan teratas. Klik kartu produk untuk melihat detail atau memilih gilingan kopi.
             </p>
             <div className="relative">
               <Search
@@ -264,50 +259,64 @@ export function ProductCatalogSection({
         </div>
 
         {!loading && !error && products.length > 0 && (
-          <div
-            role="tablist"
-            aria-label="Filter kategori produk"
-            className="flex flex-wrap items-center gap-2"
-          >
-            {categories.map((category) => {
-              const active = selectedCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setSelectedCategory(category)}
-                  className={`min-h-[40px] rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold transition-colors border ${
-                    active
-                      ? "bg-[#00381E] text-white border-[#00381E]"
-                      : "bg-white text-[#111A14] border-[#00381E]/20 hover:bg-[#DCEADF]"
-                  }`}
-                >
-                  {category}
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div
+              role="tablist"
+              aria-label="Filter kategori produk"
+              className="flex flex-wrap items-center gap-1.5 rounded-full border border-[#00381E]/15 bg-white p-1"
+            >
+              {categories.map((category) => {
+                const active = selectedCategory === category;
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setSelectedCategory(category)}
+                    className={`relative min-h-[38px] rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors duration-300 ${
+                      active ? "text-white" : "text-[#111A14] hover:text-[#00512C]"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="catalog-filter-pill"
+                        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                        className="absolute inset-0 rounded-full bg-[#00381E]"
+                      />
+                    )}
+                    <span className="relative z-10">{category}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              aria-pressed={inStockOnly}
+              onClick={() => setInStockOnly((prev) => !prev)}
+              className={`min-h-[40px] rounded-full border px-4 py-1.5 text-xs font-medium transition-all duration-300 ${
+                inStockOnly
+                  ? "border-[#00381E] bg-[#DCEADF] text-[#00381E]"
+                  : "border-[#00381E]/20 bg-white text-[#3E5244] hover:bg-[#DCEADF]/40"
+              }`}
+            >
+              {inStockOnly ? "Menampilkan stok tersedia" : "Semua stok"}
+            </button>
           </div>
         )}
 
         {loading ? (
           <div className="space-y-4" aria-live="polite">
-            <p className="text-sm font-semibold text-[#00512C]">
+            <p className="text-sm font-medium text-[#00512C]">
               Memuat daftar produk dan stok terbaru...
             </p>
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
               {[1, 2, 3, 4].map((idx) => (
-                <div
-                  key={idx}
-                  className="rounded-2xl border border-[#00381E]/10 bg-white overflow-hidden animate-pulse"
-                >
-                  <div className="aspect-square bg-[#DCEADF]/60" />
-                  <div className="p-3.5 space-y-2.5">
-                    <div className="h-4 w-3/4 rounded bg-[#DCEADF]" />
-                    <div className="h-4 w-1/2 rounded bg-[#DCEADF]/70" />
-                    <div className="h-9 w-full rounded-lg bg-[#DCEADF]" />
-                  </div>
+                <div key={idx} className="space-y-2.5 animate-pulse">
+                  <div className="aspect-square rounded-2xl bg-[#DCEADF]/70" />
+                  <div className="h-4 w-3/4 rounded bg-[#DCEADF]" />
+                  <div className="h-3.5 w-1/2 rounded bg-[#DCEADF]/70" />
                 </div>
               ))}
             </div>
@@ -319,7 +328,7 @@ export function ProductCatalogSection({
           >
             <AlertCircle size={32} className="mx-auto text-red-700" />
             <div className="space-y-1">
-              <h3 className="text-lg font-bold text-[#111A14]">
+              <h3 className="text-lg font-medium text-[#111A14]">
                 Katalog produk gagal dimuat
               </h3>
               <p className="text-sm text-[#3E5244]">
@@ -329,7 +338,7 @@ export function ProductCatalogSection({
             <button
               type="button"
               onClick={onRetry}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#00381E] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#00512C]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#00381E] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#00512C]"
             >
               <RefreshCw size={16} />
               Muat Ulang Katalog
@@ -338,7 +347,7 @@ export function ProductCatalogSection({
         ) : filteredProducts.length === 0 ? (
           <div className="rounded-[20px] border border-dashed border-[#00381E]/25 bg-white p-10 text-center space-y-3 max-w-xl mx-auto">
             <Package size={32} className="mx-auto text-[#00512C]" />
-            <h3 className="text-lg font-bold text-[#111A14]">
+            <h3 className="text-lg font-medium text-[#111A14]">
               {products.length === 0
                 ? "Belum ada produk yang ditampilkan"
                 : "Produk yang dicari tidak ditemukan"}
@@ -346,7 +355,7 @@ export function ProductCatalogSection({
             <p className="text-sm text-[#3E5244]">
               {products.length === 0
                 ? "Tim Tanabrew sedang memperbarui daftar produk website. Silakan hubungi WhatsApp kami untuk info stok terbaru."
-                : "Coba ubah kata kunci pencarian atau pilih kategori Semua untuk melihat seluruh produk tersedia."}
+                : "Coba ubah kata kunci atau filter kategori untuk melihat produk lainnya."}
             </p>
             {products.length > 0 && (
               <button
@@ -354,26 +363,29 @@ export function ProductCatalogSection({
                 onClick={() => {
                   setSelectedCategory("Semua");
                   setSearchQuery("");
+                  setInStockOnly(false);
                 }}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#00381E] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#00512C]"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#00381E] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#00512C]"
               >
                 Tampilkan Semua Produk
               </button>
             )}
           </div>
         ) : selectedCategory === "Semua" ? (
-          <div className="space-y-10">
+          <div className="space-y-12">
             {groupedByCategory.map(([categoryName, categoryItems]) => (
-              <div key={categoryName} className="space-y-4">
-                <div className="flex items-baseline justify-between border-b border-[#00381E]/15 pb-2">
-                  <h3 className="font-display text-xl sm:text-2xl font-bold uppercase tracking-tight text-[#00381E]">
-                    {categoryName}
-                  </h3>
-                  <span className="text-xs font-semibold text-[#3E5244]">
-                    {categoryItems.length} produk
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+              <div key={categoryName} className="space-y-5">
+                <RevealText>
+                  <div className="flex items-baseline justify-between border-b border-[#00381E]/15 pb-2.5">
+                    <h3 className="font-display text-2xl sm:text-3xl font-normal tracking-tight text-[#00381E]">
+                      {categoryName}
+                    </h3>
+                    <span className="text-xs font-medium text-[#3E5244]">
+                      {categoryItems.length} produk
+                    </span>
+                  </div>
+                </RevealText>
+                <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
                   {categoryItems.map((product, index) => (
                     <ProductCard
                       key={product.id}
@@ -388,7 +400,7 @@ export function ProductCatalogSection({
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
             {filteredProducts.map((product, index) => (
               <ProductCard
                 key={product.id}

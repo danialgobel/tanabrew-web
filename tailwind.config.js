@@ -17,7 +17,7 @@ export default {
         amberbrew: "#D98A2B",
       },
       fontFamily: {
-        display: ['"Cabinet Grotesk"', "sans-serif"],
+        display: ['"Fraunces"', "Georgia", "serif"],
         sans: ['"Satoshi"', "system-ui", "sans-serif"],
       },
     },

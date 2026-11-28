@@ -120,39 +120,76 @@ export function App() {
           </motion.div>
 
           <div className="relative z-10 mx-auto w-full max-w-7xl flex-1 flex flex-col justify-center px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              className="max-w-3xl space-y-6"
-            >
-              <p className="inline-block rounded-md border border-white/25 bg-[#00381E]/80 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-[#DCEADF]">
-                Tanabrew Roastery Indonesia
-              </p>
-
-              <h1 className="font-display text-[clamp(3rem,8.5vw,6.5rem)] font-bold uppercase tracking-tight leading-[0.9] text-white">
-                Kopi Segar Dari Roastery Kami
-              </h1>
-
-              <p className="max-w-xl text-base sm:text-lg text-[#F4F7F3] leading-relaxed">
-                Pilih biji kopi dan produk seduh favorit Anda, cek stok aktif secara langsung, dan selesaikan pemesanan langsung bersama tim kami lewat WhatsApp.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <a
-                  href="#katalog"
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-lg bg-[#D98A2B] px-6 py-3 text-sm font-bold text-[#111A14] hover:brightness-95 transition-all"
+            <div className="max-w-3xl space-y-6">
+              <div className="overflow-hidden">
+                <motion.p
+                  initial={{ opacity: 0, y: "105%" }}
+                  animate={{ opacity: 1, y: "0%" }}
+                  transition={{ duration: 0.95, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+                  className="inline-block rounded-md border border-white/25 bg-[#00381E]/80 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-[#DCEADF]"
                 >
-                  Lihat Katalog Kopi
-                </a>
-                <a
-                  href="#tentang"
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-white/40 bg-[#00381E]/60 px-6 py-3 text-sm font-bold text-white hover:bg-[#00381E] transition-colors"
-                >
-                  Tentang Tanabrew
-                </a>
+                  Tanabrew Roastery Indonesia
+                </motion.p>
               </div>
-            </motion.div>
+
+              <div className="space-y-1">
+                <div className="overflow-hidden">
+                  <motion.h1
+                    initial={{ opacity: 0, y: "105%" }}
+                    animate={{ opacity: 1, y: "0%" }}
+                    transition={{ duration: 1.0, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    className="font-display text-[clamp(2.6rem,7.2vw,5.4rem)] font-normal tracking-tight leading-[1.02] text-white"
+                  >
+                    Kopi segar pilihan dari
+                  </motion.h1>
+                </div>
+                <div className="overflow-hidden">
+                  <motion.p
+                    initial={{ opacity: 0, y: "105%" }}
+                    animate={{ opacity: 1, y: "0%" }}
+                    transition={{ duration: 1.0, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                    className="font-display text-[clamp(2.6rem,7.2vw,5.4rem)] font-normal tracking-tight leading-[1.02] text-white"
+                  >
+                    roastery kami
+                  </motion.p>
+                </div>
+              </div>
+
+              <div className="overflow-hidden">
+                <motion.p
+                  initial={{ opacity: 0, y: "105%" }}
+                  animate={{ opacity: 1, y: "0%" }}
+                  transition={{ duration: 0.95, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  className="max-w-xl text-base sm:text-lg text-[#F4F7F3] leading-relaxed"
+                >
+                  Pilih biji kopi dan produk seduh favorit Anda, cek stok aktif secara langsung, dan selesaikan pemesanan bersama tim kami lewat WhatsApp.
+                </motion.p>
+              </div>
+
+              <div className="overflow-hidden pt-2">
+                <motion.div
+                  initial={{ opacity: 0, y: "105%" }}
+                  animate={{ opacity: 1, y: "0%" }}
+                  transition={{ duration: 0.95, delay: 0.64, ease: [0.22, 1, 0.36, 1] }}
+                  className="flex flex-wrap items-center gap-3"
+                >
+                  <motion.a
+                    whileTap={{ scale: 0.96 }}
+                    href="#katalog"
+                    className="inline-flex min-h-[48px] items-center justify-center rounded-lg bg-[#D98A2B] px-6 py-3 text-sm font-bold text-[#111A14] hover:brightness-95 transition-all"
+                  >
+                    Lihat Katalog Kopi
+                  </motion.a>
+                  <motion.a
+                    whileTap={{ scale: 0.96 }}
+                    href="#tentang"
+                    className="inline-flex min-h-[48px] items-center justify-center rounded-lg border border-white/40 bg-[#00381E]/60 px-6 py-3 text-sm font-medium text-white hover:bg-[#00381E] transition-colors"
+                  >
+                    Tentang Tanabrew
+                  </motion.a>
+                </motion.div>
+              </div>
+            </div>
           </div>
 
           <div className="relative z-10">
@@ -180,8 +217,8 @@ export function App() {
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#00512C]">
                   Eceran &amp; Suplai Kedai (B2B)
                 </p>
-                <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight leading-[0.95] text-[#00381E]">
-                  Butuh Harga Khusus Kafe atau Rekomendasi Biji?
+                <h2 className="font-display text-3xl sm:text-5xl font-normal tracking-tight leading-[1.06] text-[#00381E]">
+                  Butuh harga khusus kafe atau rekomendasi biji?
                 </h2>
                 <p className="text-sm sm:text-base text-[#3E5244] leading-relaxed">
                   Diskusikan kebutuhan kopi rutin untuk kafe, kantor, atau pesanan jumlah besar langsung dengan tim Tanabrew via WhatsApp.
@@ -286,7 +323,7 @@ export function App() {
 
           <div className="mt-10 border-t border-white/15 pt-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs text-[#DCEADF]">
             <p>&copy; 2026 Tanabrew Roastery. Hak cipta dilindungi.</p>
-            <p>Foto hero &amp; profil saat ini menggunakan visual sementara.</p>
+            <p>Disangrai segar di Yogyakarta &amp; didistribusikan ke seluruh Indonesia.</p>
           </div>
         </div>
       </footer>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import {
   formatRupiah,
@@ -37,12 +38,10 @@ export function ProductDetailModal({
     };
   }, [product, onClose]);
 
-  if (!product) return null;
-
-  const isCoffee = isCoffeeBeanProduct(product);
-  const outOfStock = product.total_stok <= 0;
-  const maxQty = outOfStock ? 0 : Math.max(1, product.total_stok);
-  const notesList = product.tasting_notes
+  const isCoffee = product ? isCoffeeBeanProduct(product) : false;
+  const outOfStock = (product?.total_stok ?? 0) <= 0;
+  const maxQty = outOfStock ? 0 : Math.max(1, product?.total_stok ?? 1);
+  const notesList = product?.tasting_notes
     ? product.tasting_notes
         .split(",")
         .map((n) => n.trim())
@@ -50,17 +49,29 @@ export function ProductDetailModal({
     : [];
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111A14]/65 p-4 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Detail produk ${product.nama_barang}`}
-      onClick={onClose}
-    >
-      <div
-        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[24px] border border-[#00381E]/15 bg-[#F4F7F3] text-[#111A14] shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {product && (
+        <motion.div
+          key="detail-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.35 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#111A14]/65 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Detail produk ${product.nama_barang}`}
+          onClick={onClose}
+        >
+          <motion.div
+            key="detail-panel"
+            initial={{ opacity: 0, y: 20, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.97 }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[24px] border border-[#00381E]/15 bg-[#F4F7F3] text-[#111A14] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
         <button
           type="button"
           onClick={onClose}
@@ -111,7 +122,7 @@ export function ProductDetailModal({
                 </span>
               </div>
 
-              <h3 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#111A14] leading-tight">
+              <h3 className="font-display text-2xl sm:text-3xl font-normal tracking-tight text-[#111A14] leading-tight">
                 {product.nama_barang}
               </h3>
 
@@ -228,7 +239,9 @@ export function ProductDetailModal({
             </div>
           </div>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

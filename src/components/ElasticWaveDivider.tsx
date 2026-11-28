@@ -8,22 +8,15 @@ import {
 } from "@/lib/wavePhysics";
 
 interface ElasticWaveDividerProps {
-  /** Fill color of the wave shape (the section below / above the divider). */
   fillColor: string;
-  /**
-   * "bottom" (default): wave sits at the bottom of the current section,
-   *   conveying into the next section's color. The wave curves downward from
-   *   a flat mid line.
-   * "top": wave sits at the top of the current section (flip Y).
-   */
   waveEdge?: "bottom" | "top";
   className?: string;
 }
 
-const SVG_W = 100;   // viewBox width (percentage units)
-const SVG_H = 60;    // viewBox height (px equivalent units)
-const BASE_Y = 20;   // flat-line Y inside SVG for the wave midpoint
-const WAVE_SCALE = 1.2;
+const SVG_W = 400;
+const SVG_H = 120;
+const BASE_Y = 60;
+const WAVE_SCALE = 1;
 
 export function ElasticWaveDivider({
   fillColor,
@@ -31,6 +24,7 @@ export function ElasticWaveDivider({
   className = "",
 }: ElasticWaveDividerProps) {
   const pathRef = useRef<SVGPathElement | null>(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
   const stateRef = useRef<WaveState>(createWaveState());
   const rafRef = useRef<number | null>(null);
   const lastTimeRef = useRef<number | null>(null);
@@ -44,9 +38,10 @@ export function ElasticWaveDivider({
     if (!path) return;
 
     function renderFrame(now: number) {
-      const dt = lastTimeRef.current != null
-        ? Math.min((now - lastTimeRef.current) / 1000, 0.05)
-        : 0.016;
+      const dt =
+        lastTimeRef.current != null
+          ? Math.min((now - lastTimeRef.current) / 1000, 0.05)
+          : 0.016;
       lastTimeRef.current = now;
 
       const still = !stepPhysics(stateRef.current, dt, WAVE_SCALE);
@@ -71,9 +66,17 @@ export function ElasticWaveDivider({
 
     function handleScroll() {
       const currentY = window.scrollY;
-      const vel = (currentY - lastScrollYRef.current) * 60; // approx px/s at 60fps
+      const delta = currentY - lastScrollYRef.current;
       lastScrollYRef.current = currentY;
+      if (Math.abs(delta) < 0.5) return;
 
+      // Skip hidden off-screen waves for crisp 60fps
+      if (wrapRef.current) {
+        const rect = wrapRef.current.getBoundingClientRect();
+        if (rect.bottom < -120 || rect.top > window.innerHeight + 120) return;
+      }
+
+      const vel = delta * 36;
       applyScrollImpulse(stateRef.current, vel, WAVE_SCALE);
       startLoop();
     }
@@ -89,7 +92,8 @@ export function ElasticWaveDivider({
 
   return (
     <div
-      className={`pointer-events-none select-none overflow-hidden ${className}`}
+      ref={wrapRef}
+      className={`pointer-events-none select-none overflow-hidden -mt-8 sm:-mt-12 ${className}`}
       style={{ lineHeight: 0 }}
     >
       <svg
@@ -100,7 +104,7 @@ export function ElasticWaveDivider({
         style={{
           display: "block",
           width: "100%",
-          height: "clamp(32px, 5vw, 60px)",
+          height: "clamp(64px, 8vw, 110px)",
           transform: flip ? "scaleY(-1)" : undefined,
         }}
       >

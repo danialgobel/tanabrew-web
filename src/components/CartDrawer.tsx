@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { X, Plus, Minus, Trash2, MessageCircle, CheckCircle2, ShoppingBag } from "lucide-react";
 import {
   buildWhatsAppOrderUrl,
@@ -49,12 +50,16 @@ export function CartDrawer({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
-
   const totalEstimated = items.reduce(
     (sum, item) => sum + item.product.harga * item.jumlah,
     0
   );
+
+  const handleClose = () => {
+    setCompletedOrder(null);
+    setFormError("");
+    onClose();
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -101,29 +106,35 @@ export function CartDrawer({
     window.open(waUrl, "_blank", "noopener,noreferrer");
   };
 
-  const handleClose = () => {
-    setCompletedOrder(null);
-    setFormError("");
-    onClose();
-  };
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#111A14]/65 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Keranjang Pesanan Tanabrew"
-      onClick={handleClose}
-    >
-      <div
-        className="relative flex h-full w-full max-w-md flex-col bg-[#F4F7F3] text-[#111A14] shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between border-b border-[#00381E]/15 bg-[#00381E] px-5 py-4 text-white">
-          <div>
-            <h2 className="font-display text-xl font-bold uppercase tracking-wide">
-              Daftar Pesanan
-            </h2>
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="cart-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.35 }}
+          className="fixed inset-0 z-50 flex justify-end bg-[#111A14]/65 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Keranjang Pesanan Tanabrew"
+          onClick={handleClose}
+        >
+          <motion.div
+            key="cart-panel"
+            initial={{ x: "100%" }}
+            animate={{ x: "0%" }}
+            exit={{ x: "100%" }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="relative flex h-full w-full max-w-md flex-col bg-[#F4F7F3] text-[#111A14] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[#00381E]/15 bg-[#00381E] px-5 py-4 text-white">
+              <div>
+                <h2 className="font-display text-xl font-normal tracking-wide">
+                  Daftar Pesanan
+                </h2>
             <p className="text-xs text-[#DCEADF]">
               Konfirmasi pesanan langsung ke WhatsApp Tanabrew
             </p>
@@ -349,7 +360,9 @@ export function CartDrawer({
             </button>
           </div>
         )}
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

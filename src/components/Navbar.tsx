@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingBag, Menu, X } from "lucide-react";
 
 interface NavbarProps {
@@ -30,7 +31,7 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
         <a
           href="#top"
-          className="inline-flex min-h-[44px] items-center rounded-lg pr-2"
+          className="inline-flex min-h-[44px] items-center rounded-lg pr-2 transition-opacity hover:opacity-85"
         >
           <img
             src="/logo-pricelist.png"
@@ -44,7 +45,7 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
             <a
               key={link.href}
               href={link.href}
-              className="inline-flex min-h-[44px] items-center rounded-lg px-4 text-sm font-semibold text-[#00381E] hover:bg-[#00381E]/8 transition-colors"
+              className="inline-flex min-h-[44px] items-center rounded-lg px-4 text-sm font-medium text-[#00381E] hover:bg-[#00381E]/8 transition-colors"
             >
               {link.label}
             </a>
@@ -52,18 +53,25 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
         </nav>
 
         <div className="flex items-center gap-2">
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.94 }}
             onClick={onOpenCart}
             aria-label={`Pesanan, ${cartCount} item dipilih`}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#D98A2B] px-3.5 py-2 text-sm font-bold text-[#111A14] hover:brightness-95 transition-all"
           >
             <ShoppingBag size={18} />
             <span>Pesanan</span>
-            <span className="inline-flex min-w-[24px] items-center justify-center rounded-full bg-[#111A14] px-1.5 py-0.5 text-xs font-bold text-white">
+            <motion.span
+              key={cartCount}
+              initial={{ scale: 0.7 }}
+              animate={{ scale: [1, 1.35, 1] }}
+              transition={{ duration: 0.45, ease: [0.34, 1.56, 0.64, 1] }}
+              className="inline-flex min-w-[24px] items-center justify-center rounded-full bg-[#111A14] px-1.5 py-0.5 text-xs font-bold text-white"
+            >
               {cartCount}
-            </span>
-          </button>
+            </motion.span>
+          </motion.button>
 
           <button
             type="button"
@@ -78,23 +86,31 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
         </div>
       </div>
 
-      {mobileMenuOpen && (
-        <nav
-          aria-label="Navigasi mobile"
-          className="md:hidden border-t border-[#00381E]/10 bg-white px-4 py-3 space-y-1"
-        >
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-semibold text-[#00381E] hover:bg-[#00381E]/8"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-      )}
+      <AnimatePresence initial={false}>
+        {mobileMenuOpen && (
+          <motion.nav
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+            aria-label="Navigasi mobile"
+            className="md:hidden overflow-hidden border-t border-[#00381E]/10 bg-white px-4"
+          >
+            <div className="py-3 space-y-1">
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#00381E] hover:bg-[#00381E]/8"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

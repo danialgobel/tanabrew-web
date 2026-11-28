@@ -8,23 +8,24 @@ interface RevealTextProps {
 }
 
 /**
- * Scroll-triggered text reveal following animation-vocabulary principles:
- * GPU-composited transform + opacity, crisp ease-out curve, once: true.
+ * Calm masked slide-up reveal (~0.95s ease-out) following animation-vocabulary.
+ * Runs once when entering viewport and uses GPU transform + opacity only.
  */
 export function RevealText({ children, className = "", delay = 0 }: RevealTextProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{
-        duration: 0.42,
-        delay,
-        ease: [0.16, 1, 0.3, 1],
-      }}
-      className={className}
-    >
-      {children}
-    </motion.div>
+    <div className={`overflow-hidden ${className}`}>
+      <motion.div
+        initial={{ opacity: 0, y: "105%" }}
+        whileInView={{ opacity: 1, y: "0%" }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{
+          duration: 0.95,
+          delay,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+      >
+        {children}
+      </motion.div>
+    </div>
   );
 }
