@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    position: relative;
+  }
+
+  *:focus-visible {
+    outline: 3px solid #D98A2B;
+    outline-offset: 2px;
+  }
+}
+
+.wavy-top {
+  clip-path: polygon(
+    0% 24px,
+    10% 10px,
+    22% 2px,
+    35% 8px,
+    48% 22px,
+    62% 28px,
+    76% 18px,
+    89% 6px,
+    100% 14px,
+    100% 100%,
+    0% 100%
+  );
+}
