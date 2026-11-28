@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { ChevronDown, MessageCircle } from "lucide-react";
 import { WHATSAPP_NUMBER } from "@/lib/storeApi";
 import { ElasticWaveDivider } from "@/components/ElasticWaveDivider";
+import { RevealText } from "@/components/RevealText";
 
 const LOMBOK_WA = "6281916589444";
 
@@ -44,13 +44,7 @@ export function LocationsSection() {
     <section id="lokasi" className="bg-[#DCEADF] text-[#111A14] pt-10">
       <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 space-y-4"
-          >
+          <RevealText className="lg:col-span-5 space-y-4">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#00512C]">
               Jangkauan &amp; Titik Distribusi
             </p>
@@ -60,7 +54,7 @@ export function LocationsSection() {
             <p className="text-sm sm:text-base text-[#3E5244] leading-relaxed">
               Tim kami mengatur ketersediaan stok agar pengiriman tetap cepat untuk wilayah Jawa maupun Nusa Tenggara. Klik lokasi di samping untuk melihat detail kontak dan jadwal operasional.
             </p>
-          </motion.div>
+          </RevealText>
 
           <div className="lg:col-span-7 space-y-3">
             {LOCATIONS.map((loc) => {

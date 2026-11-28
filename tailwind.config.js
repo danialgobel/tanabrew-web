@@ -17,8 +17,8 @@ export default {
         amberbrew: "#D98A2B",
       },
       fontFamily: {
-        display: ['"Oswald"', "sans-serif"],
-        sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+        display: ['"Cabinet Grotesk"', "sans-serif"],
+        sans: ['"Satoshi"', "system-ui", "sans-serif"],
       },
     },
   },

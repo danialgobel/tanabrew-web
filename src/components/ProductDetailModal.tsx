@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import {
   formatRupiah,
   GRIND_OPTIONS,
+  isCoffeeBeanProduct,
   type PublicProduct,
 } from "@/lib/storeApi";
 
@@ -38,6 +39,7 @@ export function ProductDetailModal({
 
   if (!product) return null;
 
+  const isCoffee = isCoffeeBeanProduct(product);
   const outOfStock = product.total_stok <= 0;
   const maxQty = outOfStock ? 0 : Math.max(1, product.total_stok);
   const notesList = product.tasting_notes
@@ -153,27 +155,29 @@ export function ProductDetailModal({
             </div>
 
             <div className="space-y-4 border-t border-[#00381E]/10 pt-4">
-              <div>
-                <label
-                  htmlFor={`modal-grind-${product.id}`}
-                  className="block text-[11px] font-bold uppercase tracking-wide text-[#00512C] mb-1"
-                >
-                  Pilih Gilingan
-                </label>
-                <select
-                  id={`modal-grind-${product.id}`}
-                  value={grind}
-                  onChange={(e) => setGrind(e.target.value)}
-                  disabled={outOfStock}
-                  className="w-full min-h-[42px] rounded-lg border border-[#00381E]/25 bg-[#F4F7F3] px-3 text-xs font-semibold text-[#111A14] focus:outline-none focus:ring-2 focus:ring-[#00381E]/30 disabled:opacity-50"
-                >
-                  {GRIND_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {isCoffee && (
+                <div>
+                  <label
+                    htmlFor={`modal-grind-${product.id}`}
+                    className="block text-[11px] font-bold uppercase tracking-wide text-[#00512C] mb-1"
+                  >
+                    Permintaan Gilingan (Khusus Kopi Biji)
+                  </label>
+                  <select
+                    id={`modal-grind-${product.id}`}
+                    value={grind}
+                    onChange={(e) => setGrind(e.target.value)}
+                    disabled={outOfStock}
+                    className="w-full min-h-[42px] rounded-lg border border-[#00381E]/25 bg-[#F4F7F3] px-3 text-xs font-semibold text-[#111A14] focus:outline-none focus:ring-2 focus:ring-[#00381E]/30 disabled:opacity-50"
+                  >
+                    {GRIND_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wide text-[#3E5244]">
@@ -213,7 +217,7 @@ export function ProductDetailModal({
                   type="button"
                   disabled={outOfStock}
                   onClick={() => {
-                    onAddToCart(product, qty, grind);
+                    onAddToCart(product, qty, isCoffee ? grind : "");
                     onClose();
                   }}
                   className="flex-1 min-h-[44px] rounded-lg bg-[#00381E] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#00512C] transition-colors disabled:bg-[#DCEADF] disabled:text-[#3E5244] disabled:cursor-not-allowed"

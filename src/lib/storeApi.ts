@@ -21,8 +21,15 @@ export const GRIND_OPTIONS = [
 ] as const;
 
 export function getGrindLabel(value?: string): string {
+  if (!value) return "";
   const found = GRIND_OPTIONS.find((opt) => opt.value === value);
-  return found ? found.shortLabel : "Biji Utuh";
+  return found ? found.shortLabel : "";
+}
+
+/** Only coffee bean categories support grind requests. */
+export function isCoffeeBeanProduct(product: Pick<PublicProduct, "kategori" | "nama_barang">): boolean {
+  const cat = (product.kategori || "").toLowerCase();
+  return cat.includes("kopi") || cat.includes("bean");
 }
 
 export interface CartItem {
@@ -55,7 +62,7 @@ export interface OrderSubmissionResult {
 
 const DEFAULT_API_BASE = "https://tanabrew-stok-and-invoice.vercel.app";
 
-export const WHATSAPP_NUMBER = "628113728621";
+export const WHATSAPP_NUMBER = "628813728621";
 export const SHOPEE_STORE_URL = "https://id.shp.ee/qYbNbEvQ";
 
 export const getApiEndpoint = () => {

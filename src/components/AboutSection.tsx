@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { SHOPEE_STORE_URL } from "@/lib/storeApi";
 import { ElasticWaveDivider } from "@/components/ElasticWaveDivider";
+import { RevealText } from "@/components/RevealText";
 
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -40,13 +41,7 @@ export function AboutSection() {
             </motion.div>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 space-y-6"
-          >
+          <RevealText className="lg:col-span-7 space-y-6">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#DCEADF]">
               Tentang Tanabrew Roastery
             </p>
@@ -78,7 +73,7 @@ export function AboutSection() {
                 Kunjungi Toko Shopee
               </a>
             </div>
-          </motion.div>
+          </RevealText>
         </div>
       </div>
 

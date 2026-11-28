@@ -203,9 +203,11 @@ export function CartDrawer({
                         <p className="text-sm font-bold text-[#111A14] leading-snug">
                           {product.nama_barang}
                         </p>
-                        <p className="text-[11px] font-medium text-[#3E5244]">
-                          {getGrindLabel(grind)}
-                        </p>
+                        {getGrindLabel(grind) && (
+                          <p className="text-[11px] font-medium text-[#3E5244]">
+                            {getGrindLabel(grind)}
+                          </p>
+                        )}
                         <p className="text-xs font-semibold text-[#00512C]">
                           {formatRupiah(product.harga)} / unit
                         </p>
