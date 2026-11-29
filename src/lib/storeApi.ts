@@ -1,3 +1,8 @@
+export interface ProductVariant {
+  label: string;
+  price: number;
+}
+
 export interface PublicProduct {
   id: string;
   nama_barang: string;
@@ -7,17 +12,23 @@ export interface PublicProduct {
   harga: number;
   image_url: string;
   web_description: string;
+  web_weight?: string;
+  web_variants?: ProductVariant[];
   origin_region?: string;
   roast_profile?: string;
+  coffee_process?: string;
+  varietal?: string;
+  altitude?: string;
   tasting_notes?: string;
+  roaster_notes?: string;
   brew_type?: "filter" | "espresso" | "both" | "";
 }
 
 export const GRIND_OPTIONS = [
-  { value: "biji-utuh", label: "Biji Utuh (Whole Bean)", shortLabel: "Biji Utuh" },
-  { value: "kasar", label: "Gilingan Kasar (French Press)", shortLabel: "Gilingan Kasar" },
-  { value: "sedang", label: "Gilingan Sedang (V60 / Pour Over)", shortLabel: "Gilingan Sedang" },
-  { value: "halus", label: "Gilingan Halus (Espresso)", shortLabel: "Gilingan Halus" },
+  { value: "biji-utuh", label: "Biji Utuh (Whole Beans)", shortLabel: "whole beans" },
+  { value: "kasar", label: "Gilingan Kasar (French Press)", shortLabel: "giling kasar" },
+  { value: "sedang", label: "Gilingan Sedang (V60 / Pour Over)", shortLabel: "giling sedang" },
+  { value: "halus", label: "Gilingan Halus (Espresso)", shortLabel: "giling halus" },
 ] as const;
 
 export function getGrindLabel(value?: string): string {
@@ -32,10 +43,43 @@ export function isCoffeeBeanProduct(product: Pick<PublicProduct, "kategori" | "n
   return cat.includes("kopi") || cat.includes("bean");
 }
 
+/** Classify product into espresso / filter / other for Flo-style collections. */
+export function inferBrewCategory(product: PublicProduct): "espresso" | "filter" | "other" {
+  if (!isCoffeeBeanProduct(product)) return "other";
+  if (product.brew_type === "espresso") return "espresso";
+  if (product.brew_type === "filter") return "filter";
+
+  const name = product.nama_barang.toLowerCase();
+  if (name.includes("espresso") || name.includes("blend") || name.includes("robusta")) {
+    return "espresso";
+  }
+  return "filter";
+}
+
+export function getProductStartingPrice(product: PublicProduct): number {
+  const variants = product.web_variants || [];
+  if (variants.length > 0) {
+    const prices = variants.map((v) => v.price).filter((p) => p > 0);
+    if (prices.length > 0) return Math.min(...prices);
+  }
+  return product.harga;
+}
+
+export function getProductWeightSummary(product: PublicProduct): string {
+  const variants = product.web_variants || [];
+  if (variants.length > 1) {
+    return `${variants[0].label} - ${variants[variants.length - 1].label}`;
+  }
+  if (variants.length === 1) return variants[0].label;
+  return product.web_weight?.trim() || "";
+}
+
 export interface CartItem {
   product: PublicProduct;
   jumlah: number;
   grind: string;
+  variantLabel?: string;
+  unitPrice: number;
 }
 
 export interface OrderSubmissionPayload {
@@ -46,6 +90,7 @@ export interface OrderSubmissionPayload {
   items: {
     product_id: string;
     nama_barang: string;
+    variant_label?: string;
     grind?: string;
     harga: number;
     jumlah: number;
@@ -63,7 +108,9 @@ export interface OrderSubmissionResult {
 const DEFAULT_API_BASE = "https://tanabrew-stok-and-invoice.vercel.app";
 
 export const WHATSAPP_NUMBER = "628813728621";
+export const LOMBOK_WHATSAPP_NUMBER = "6281916589444";
 export const SHOPEE_STORE_URL = "https://id.shp.ee/qYbNbEvQ";
+export const PRICELIST_URL = "https://tanabrew-stok-and-invoice.vercel.app/pricelist";
 
 export const getApiEndpoint = () => {
   const configured = import.meta.env.VITE_TANABREW_API_URL?.trim();
@@ -146,8 +193,11 @@ export function buildWhatsAppOrderUrl(
     orderCode ? `Kode Order: ${orderCode}` : "",
     "",
     ...payload.items.map((item, idx) => {
-      const grindText = item.grind ? ` [${getGrindLabel(item.grind)}]` : "";
-      return `${idx + 1}. ${item.nama_barang}${grindText} x${item.jumlah} (${formatRupiah(item.subtotal)})`;
+      const meta = [item.variant_label, getGrindLabel(item.grind)]
+        .filter(Boolean)
+        .join(" - ");
+      const metaText = meta ? ` [${meta}]` : "";
+      return `${idx + 1}. ${item.nama_barang}${metaText} x${item.jumlah} (${formatRupiah(item.subtotal)})`;
     }),
     "",
     `Estimasi Total: ${formatRupiah(payload.total_estimated)}`,

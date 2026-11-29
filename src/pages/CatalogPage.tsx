@@ -1,0 +1,203 @@
+import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { motion } from "framer-motion";
+import { Search, RefreshCw, AlertCircle, Package } from "lucide-react";
+import { inferBrewCategory, type PublicProduct } from "@/lib/storeApi";
+import { ProductCard } from "@/components/ProductCard";
+import { RevealText } from "@/components/RevealText";
+
+interface CatalogPageProps {
+  products: PublicProduct[];
+  loading: boolean;
+  error: string | null;
+  onRetry: () => void;
+  onQuickAdd: (product: PublicProduct) => void;
+}
+
+const BREW_TABS = [
+  { key: "semua", label: "Semua Produk" },
+  { key: "espresso", label: "Espresso" },
+  { key: "filter", label: "Filter" },
+  { key: "other", label: "Sirup & Bahan" },
+] as const;
+
+export function CatalogPage({
+  products,
+  loading,
+  error,
+  onRetry,
+  onQuickAdd,
+}: CatalogPageProps) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeBrew = searchParams.get("brew") || "semua";
+  const [searchQuery, setSearchQuery] = useState("");
+  const [inStockOnly, setInStockOnly] = useState(false);
+
+  const setBrewTab = (key: string) => {
+    if (key === "semua") {
+      setSearchParams({});
+    } else {
+      setSearchParams({ brew: key });
+    }
+  };
+
+  const filteredProducts = useMemo(() => {
+    const kw = searchQuery.trim().toLowerCase();
+    const list = products.filter((p) => {
+      const brewMatch = activeBrew === "semua" || inferBrewCategory(p) === activeBrew;
+      const stockMatch = !inStockOnly || p.total_stok > 0;
+      const kwMatch =
+        !kw ||
+        p.nama_barang.toLowerCase().includes(kw) ||
+        p.web_description.toLowerCase().includes(kw) ||
+        (p.origin_region || "").toLowerCase().includes(kw) ||
+        (p.tasting_notes || "").toLowerCase().includes(kw);
+      return brewMatch && stockMatch && kwMatch;
+    });
+
+    return [...list].sort((a, b) => {
+      const aReady = a.total_stok > 0 ? 0 : 1;
+      const bReady = b.total_stok > 0 ? 0 : 1;
+      if (aReady !== bReady) return aReady - bReady;
+      return a.nama_barang.localeCompare(b.nama_barang, "id");
+    });
+  }, [products, activeBrew, inStockOnly, searchQuery]);
+
+  return (
+    <section className="bg-[#F4F7F3] text-[#111A14] py-8 sm:py-12 min-h-[70vh]">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-end">
+          <RevealText className="lg:col-span-7 space-y-1.5">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00512C]">
+              Katalog Roastery
+            </p>
+            <h1 className="font-display text-3xl sm:text-5xl font-normal tracking-tight leading-[1.15] text-[#00381E]">
+              Semua kopi &amp; bahan seduh
+            </h1>
+          </RevealText>
+
+          <div className="lg:col-span-5">
+            <div className="relative">
+              <Search
+                size={17}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#3E5244]"
+              />
+              <input
+                id="catalog-search"
+                type="search"
+                aria-label="Cari produk Tanabrew"
+                placeholder="Cari nama kopi, asal, atau bahan..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full min-h-[44px] rounded-xl border border-[#00381E]/25 bg-white pl-10 pr-4 text-sm text-[#111A14] placeholder:text-[#3E5244]/75"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div
+            role="tablist"
+            aria-label="Filter jenis seduh"
+            className="flex flex-wrap items-center gap-1 rounded-full border border-[#00381E]/15 bg-white p-1"
+          >
+            {BREW_TABS.map((tab) => {
+              const active = activeBrew === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setBrewTab(tab.key)}
+                  className={`relative min-h-[38px] rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors duration-300 ${
+                    active ? "text-white" : "text-[#111A14] hover:text-[#00512C]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="katalog-brew-pill"
+                      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-0 rounded-full bg-[#00381E]"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            aria-pressed={inStockOnly}
+            onClick={() => setInStockOnly((prev) => !prev)}
+            className={`min-h-[40px] rounded-full border px-4 py-1.5 text-xs font-medium transition-all duration-300 ${
+              inStockOnly
+                ? "border-[#00381E] bg-[#DCEADF] text-[#00381E]"
+                : "border-[#00381E]/20 bg-white text-[#3E5244] hover:bg-[#DCEADF]/40"
+            }`}
+          >
+            {inStockOnly ? "Menampilkan stok tersedia" : "Semua stok"}
+          </button>
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((idx) => (
+              <div key={idx} className="space-y-2.5 animate-pulse">
+                <div className="aspect-square rounded-xl bg-[#DCEADF]/70" />
+                <div className="h-4 w-3/4 rounded bg-[#DCEADF]" />
+                <div className="h-3.5 w-1/2 rounded bg-[#DCEADF]/70" />
+              </div>
+            ))}
+          </div>
+        ) : error ? (
+          <div className="rounded-2xl border border-red-800/20 bg-white p-8 text-center space-y-4 max-w-xl mx-auto">
+            <AlertCircle size={32} className="mx-auto text-red-700" />
+            <p className="text-sm text-[#3E5244]">{error}</p>
+            <button
+              type="button"
+              onClick={onRetry}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#00381E] px-5 py-2.5 text-sm font-medium text-white"
+            >
+              <RefreshCw size={16} />
+              Muat Ulang Katalog
+            </button>
+          </div>
+        ) : filteredProducts.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-[#00381E]/25 bg-white p-10 text-center space-y-3 max-w-xl mx-auto">
+            <Package size={32} className="mx-auto text-[#00512C]" />
+            <h2 className="text-lg font-medium text-[#111A14]">
+              Produk tidak ditemukan
+            </h2>
+            <p className="text-sm text-[#3E5244]">
+              Coba ubah kata kunci atau pilih tab Semua Produk.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setBrewTab("semua");
+                setSearchQuery("");
+                setInStockOnly(false);
+              }}
+              className="rounded-lg bg-[#00381E] px-5 py-2 text-sm font-medium text-white"
+            >
+              Tampilkan Semua Produk
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+            {filteredProducts.map((product, index) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                index={index}
+                onQuickAdd={onQuickAdd}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
