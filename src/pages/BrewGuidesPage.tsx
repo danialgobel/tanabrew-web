@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { RevealText } from "@/components/RevealText";
+import { useLanguage } from "@/lib/i18n";
 
 const RECIPES = [
   {
@@ -46,18 +47,22 @@ const RECIPES = [
 ];
 
 export function BrewGuidesPage() {
+  const { t } = useLanguage();
   return (
     <section className="bg-[#F4F7F3] text-[#111A14] py-8 sm:py-12">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-8">
         <RevealText className="space-y-2">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00512C]">
-            Panduan Seduh Tanabrew
+            {t("Panduan Seduh Tanabrew", "Tanabrew Brew Guides")}
           </p>
           <h1 className="font-display text-3xl sm:text-5xl font-normal tracking-tight leading-[1.15] text-[#00381E]">
-            Resep dasar untuk hasil konsisten
+            {t("Resep dasar untuk hasil konsisten", "Base recipes for consistent extraction")}
           </h1>
           <p className="text-sm sm:text-base text-[#3E5244] max-w-2xl">
-            Gunakan takaran di bawah sebagai titik awal, lalu sesuaikan sedikit kehalusan gilingan mengikuti selera manis atau keasaman yang Anda suka.
+            {t(
+              "Gunakan takaran di bawah sebagai titik awal, lalu sesuaikan sedikit kehalusan gilingan mengikuti selera manis atau keasaman yang Anda suka.",
+              "Use these ratios as a starting point, then fine-tune grind size to match your preferred sweetness or clarity."
+            )}
           </p>
         </RevealText>
 

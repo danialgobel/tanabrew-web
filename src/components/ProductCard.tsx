@@ -8,6 +8,7 @@ import {
   isCoffeeBeanProduct,
   type PublicProduct,
 } from "@/lib/storeApi";
+import { useLanguage } from "@/lib/i18n";
 
 interface ProductCardProps {
   product: PublicProduct;
@@ -21,6 +22,7 @@ export const ProductCard = memo(function ProductCard({
   onQuickAdd,
 }: ProductCardProps) {
   const cardRef = useRef<HTMLElement | null>(null);
+  const { t } = useLanguage();
 
   useEffect(() => {
     const el = cardRef.current;
@@ -104,7 +106,7 @@ export const ProductCard = memo(function ProductCard({
             <p className="font-display text-sm sm:text-base font-normal text-[#00381E]/85 leading-snug line-clamp-3">
               {product.nama_barang}
             </p>
-            <span className="mt-1.5 text-[10px] text-[#3E5244]/70">Lihat detail</span>
+            <span className="mt-1.5 text-[10px] text-[#3E5244]/70">{t("Lihat detail", "View details")}</span>
           </div>
         )}
 
@@ -122,7 +124,7 @@ export const ProductCard = memo(function ProductCard({
 
         {outOfStock && (
           <span className="absolute bottom-2.5 left-2.5 rounded-full bg-red-600 px-2.5 py-0.5 text-[10px] font-semibold text-white">
-            Habis
+            {t("Habis", "Sold Out")}
           </span>
         )}
       </Link>
@@ -155,7 +157,7 @@ export const ProductCard = memo(function ProductCard({
         <div className="mt-3 pt-2.5 border-t border-[#00381E]/10 flex items-baseline justify-between gap-2">
           <div className="min-w-0">
             <span className="text-sm sm:text-base font-semibold tabular-nums text-[#111A14]">
-              {hasMultiplePrices ? `Mulai ${formatRupiah(displayPrice)}` : formatRupiah(displayPrice)}
+              {hasMultiplePrices ? `${t("Mulai", "From")} ${formatRupiah(displayPrice)}` : formatRupiah(displayPrice)}
             </span>
             {weightSummary && (
               <span className="block sm:inline sm:ml-1.5 text-[11px] text-[#3E5244]">
@@ -165,13 +167,13 @@ export const ProductCard = memo(function ProductCard({
           </div>
 
           {outOfStock ? (
-            <span className="text-[11px] font-medium text-red-700 shrink-0">Habis</span>
+            <span className="text-[11px] font-medium text-red-700 shrink-0">{t("Habis", "Sold Out")}</span>
           ) : isCoffee && (product.web_variants?.length ?? 0) > 0 ? (
             <Link
               to={`/produk/${product.id}`}
               className="text-xs font-semibold text-[#00381E] hover:underline shrink-0"
             >
-              Pilih Ukuran
+              {t("Pilih Ukuran", "Options")}
             </Link>
           ) : (
             <button
@@ -179,7 +181,7 @@ export const ProductCard = memo(function ProductCard({
               onClick={() => onQuickAdd(product)}
               className="text-xs font-semibold text-[#00381E] hover:underline active:scale-95 transition-transform shrink-0"
             >
-              + Pesan
+              {t("+ Pesan", "+ Add")}
             </button>
           )}
         </div>

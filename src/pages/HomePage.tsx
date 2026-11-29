@@ -9,6 +9,7 @@ import {
   WHATSAPP_NUMBER,
   type PublicProduct,
 } from "@/lib/storeApi";
+import { useLanguage } from "@/lib/i18n";
 import { ElasticWaveDivider } from "@/components/ElasticWaveDivider";
 import { ProductCard } from "@/components/ProductCard";
 import { RevealText } from "@/components/RevealText";
@@ -28,6 +29,7 @@ export function HomePage({
   onRetry,
   onQuickAdd,
 }: HomePageProps) {
+  const { t } = useLanguage();
 
   const { espressoStats, filterStats, otherStats, featuredProducts } = useMemo(() => {
     const espresso = products.filter((p) => inferBrewCategory(p) === "espresso");
@@ -37,7 +39,6 @@ export function HomePage({
     const minPrice = (arr: PublicProduct[]) =>
       arr.length > 0 ? Math.min(...arr.map(getProductStartingPrice)) : 0;
 
-    // Ready stock first for featured showcase (max 8 items)
     const sorted = [...products].sort((a, b) => {
       const aReady = a.total_stok > 0 ? 0 : 1;
       const bReady = b.total_stok > 0 ? 0 : 1;
@@ -46,9 +47,21 @@ export function HomePage({
     });
 
     return {
-      espressoStats: { count: espresso.length, min: minPrice(espresso), img: espresso.find((p) => p.image_url)?.image_url },
-      filterStats: { count: filter.length, min: minPrice(filter), img: filter.find((p) => p.image_url)?.image_url },
-      otherStats: { count: other.length, min: minPrice(other), img: other.find((p) => p.image_url)?.image_url },
+      espressoStats: {
+        count: espresso.length,
+        min: minPrice(espresso),
+        img: espresso.find((p) => p.image_url)?.image_url,
+      },
+      filterStats: {
+        count: filter.length,
+        min: minPrice(filter),
+        img: filter.find((p) => p.image_url)?.image_url,
+      },
+      otherStats: {
+        count: other.length,
+        min: minPrice(other),
+        img: other.find((p) => p.image_url)?.image_url,
+      },
       featuredProducts: sorted.slice(0, 8),
     };
   }, [products]);
@@ -60,9 +73,9 @@ export function HomePage({
       badge: "ESPRESSO",
       badgeStyle: "bg-[#111A14] text-[#D98A2B]",
       title: "Espresso",
-      desc: "Untuk shot espresso dan kopi susu",
+      desc: t("Untuk shot dan kopi susu", "For shots & milk drinks"),
       count: espressoStats.count,
-      unit: "kopi",
+      unit: t("kopi", "coffees"),
       minPrice: espressoStats.min,
       img: espressoStats.img,
     },
@@ -72,21 +85,21 @@ export function HomePage({
       badge: "FILTER",
       badgeStyle: "bg-white text-[#3E5244]",
       title: "Filter",
-      desc: "Untuk pour-over, V60, dan seduh manual",
+      desc: t("Untuk pour-over, V60, dan drip", "For pour-over, V60, & drip"),
       count: filterStats.count,
-      unit: "kopi",
+      unit: t("kopi", "coffees"),
       minPrice: filterStats.min,
       img: filterStats.img,
     },
     {
       key: "other",
       to: "/katalog?brew=other",
-      badge: "BAHAN",
+      badge: t("BAHAN", "PANTRY"),
       badgeStyle: "bg-[#DCEADF] text-[#00381E]",
-      title: "Sirup & Bahan",
-      desc: "Pelengkap minuman kafe dan dapur seduh",
+      title: t("Sirup & Bahan", "Syrups & Pantry"),
+      desc: t("Pelengkap minuman kedai", "Cafe syrups & essentials"),
       count: otherStats.count,
-      unit: "produk",
+      unit: t("produk", "items"),
       minPrice: otherStats.min,
       img: otherStats.img,
     },
@@ -94,12 +107,12 @@ export function HomePage({
 
   return (
     <div>
-      {/* Compact Editorial Hero — keeps top of next section peeking cleanly */}
+      {/* Compact Editorial Hero */}
       <section className="relative flex min-h-[52svh] sm:min-h-[58svh] flex-col justify-between overflow-hidden bg-[#002614] text-white">
         <div aria-hidden="true" className="absolute inset-0">
           <img
             src="/images/hero-roastery.jpg"
-            alt="Seduhan kopi specialty dan biji kopi sangrai Tanabrew"
+            alt={t("Seduhan kopi specialty dan biji kopi sangrai Tanabrew", "Specialty coffee brewing and roasted beans at Tanabrew")}
             className="h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#002614]/92 via-[#00381E]/75 to-[#002614]/45" />
@@ -122,7 +135,7 @@ export function HomePage({
               transition={{ duration: 1.2, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="font-display text-[clamp(2.2rem,5.5vw,4.3rem)] font-normal tracking-tight leading-[1.16] pb-1 text-white"
             >
-              Kopi segar pilihan dari roastery kami
+              {t("Kopi segar pilihan dari roastery kami", "Freshly roasted beans from our roastery")}
             </motion.h1>
 
             <motion.p
@@ -131,7 +144,10 @@ export function HomePage({
               transition={{ duration: 1.1, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
               className="max-w-xl text-sm sm:text-base text-[#F4F7F3] leading-relaxed"
             >
-              Cek stok roastery secara langsung, pilih ukuran kemasan yang sesuai, dan pesan lewat WhatsApp bersama tim kami.
+              {t(
+                "Cek stok roastery secara langsung, pilih ukuran kemasan yang sesuai, dan pesan lewat WhatsApp bersama tim kami.",
+                "Check live roastery availability, pick your preferred bag size, and order seamlessly via WhatsApp."
+              )}
             </motion.p>
 
             <motion.div
@@ -144,13 +160,13 @@ export function HomePage({
                 to="/katalog"
                 className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#D98A2B] px-5 py-2.5 text-sm font-bold text-[#111A14] hover:brightness-95 active:scale-95 transition-all"
               >
-                Jelajahi Katalog
+                {t("Jelajahi Katalog", "Explore Shop")}
               </Link>
               <Link
                 to="/wholesale"
                 className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-white/40 bg-[#00381E]/60 px-5 py-2.5 text-sm font-medium text-white hover:bg-[#00381E] active:scale-95 transition-all"
               >
-                Suplai Kafe (B2B)
+                {t("Suplai Kafe (B2B)", "Wholesale (B2B)")}
               </Link>
             </motion.div>
           </div>
@@ -161,27 +177,23 @@ export function HomePage({
         </div>
       </section>
 
-      {/* Brew Category Showcase (Flo-style: Espresso, Filter, Sirup & Bahan) */}
+      {/* Brew Category Showcase — 3 compact centered columns on Mobile (no horizontal swipe!) */}
       <section className="bg-[#F4F7F3] text-[#111A14] pt-6 pb-10 sm:pt-8 sm:pb-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
           <RevealText>
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00512C]">
-              Pilih Sesuai Cara Seduh
+              {t("Pilih Sesuai Cara Seduh", "Shop by Brew Method")}
             </p>
             <h2 className="mt-1 font-display text-2xl sm:text-4xl font-normal tracking-tight leading-[1.15] text-[#00381E]">
-              Espresso, filter, atau pelengkap kedai
+              {t("Espresso, filter, atau pelengkap kedai", "Espresso, filter, or cafe essentials")}
             </h2>
           </RevealText>
 
-          <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:pb-0">
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-6">
             {brewCollections.map((col, idx) => (
-              <RevealText
-                key={col.key}
-                delay={idx * 0.1}
-                className="w-[46vw] min-w-[168px] shrink-0 snap-start sm:w-auto sm:min-w-0"
-              >
+              <RevealText key={col.key} delay={idx * 0.1}>
                 <Link to={col.to} className="group block">
-                  <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#EAE5DC]">
+                  <div className="relative aspect-square w-full overflow-hidden rounded-lg sm:rounded-xl bg-[#EAE5DC]">
                     {col.img ? (
                       <img
                         src={col.img}
@@ -190,33 +202,38 @@ export function HomePage({
                         className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center p-6">
-                        <span className="font-display text-2xl text-[#00381E]/75">
+                      <div className="flex h-full w-full items-center justify-center p-2 sm:p-6 text-center">
+                        <span className="font-display text-sm sm:text-2xl text-[#00381E]/80 leading-tight">
                           {col.title}
                         </span>
                       </div>
                     )}
                     <span
-                      className={`absolute top-3 left-3 rounded px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${col.badgeStyle}`}
+                      className={`absolute top-1.5 left-1.5 sm:top-3 sm:left-3 rounded px-1.5 py-0.5 sm:px-2.5 sm:py-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wider ${col.badgeStyle}`}
                     >
                       {col.badge}
                     </span>
                   </div>
-                  <div className="pt-3 space-y-0.5">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-display text-lg sm:text-xl font-normal text-[#111A14] group-hover:text-[#00512C] transition-colors">
+                  <div className="pt-2 sm:pt-3 space-y-0.5">
+                    <div className="flex items-center justify-between gap-1">
+                      <h3 className="font-display text-xs sm:text-xl font-normal text-[#111A14] group-hover:text-[#00512C] transition-colors truncate">
                         {col.title}
                       </h3>
                       <ArrowRight
-                        size={16}
-                        className="text-[#3E5244] transition-transform duration-300 group-hover:translate-x-1"
+                        size={14}
+                        className="hidden sm:block text-[#3E5244] transition-transform duration-300 group-hover:translate-x-1 shrink-0"
                       />
                     </div>
-                    <p className="text-xs sm:text-sm text-[#3E5244]">{col.desc}</p>
+                    <p className="hidden sm:block text-sm text-[#3E5244]">{col.desc}</p>
                     {!loading && col.count > 0 && (
-                      <p className="text-xs text-[#3E5244]/85 pt-0.5 tabular-nums">
+                      <p className="text-[10px] sm:text-xs text-[#3E5244]/85 tabular-nums leading-tight">
                         {col.count} {col.unit}
-                        {col.minPrice > 0 ? ` · mulai ${formatRupiah(col.minPrice)}` : ""}
+                        {col.minPrice > 0 && (
+                          <span className="block sm:inline">
+                            <span className="hidden sm:inline"> · </span>
+                            {t("mulai", "from")} {formatRupiah(col.minPrice)}
+                          </span>
+                        )}
                       </p>
                     )}
                   </div>
@@ -227,16 +244,16 @@ export function HomePage({
         </div>
       </section>
 
-      {/* Featured Products Preview (max 8 items + "Lihat semua" button) */}
+      {/* Featured Products Preview */}
       <section className="bg-[#F4F7F3] text-[#111A14] pt-4 pb-12 sm:pt-6 sm:pb-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-4 border-t border-[#00381E]/10 pt-8">
             <RevealText>
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00512C]">
-                Katalog Pilihan
+                {t("Katalog Pilihan", "Featured Roasts")}
               </p>
               <h2 className="mt-1 font-display text-2xl sm:text-4xl font-normal tracking-tight leading-[1.15] text-[#00381E]">
-                Stok siap kirim hari ini
+                {t("Stok siap kirim hari ini", "Ready to ship today")}
               </h2>
             </RevealText>
           </div>
@@ -259,7 +276,7 @@ export function HomePage({
                 onClick={onRetry}
                 className="rounded-lg bg-[#00381E] px-4 py-2 text-xs font-semibold text-white"
               >
-                Muat Ulang
+                {t("Muat Ulang", "Reload")}
               </button>
             </div>
           ) : (
@@ -280,7 +297,7 @@ export function HomePage({
                   to="/katalog"
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#111A14]/40 bg-transparent px-5 py-2.5 text-sm font-medium text-[#111A14] hover:bg-[#111A14] hover:text-white transition-colors"
                 >
-                  <span>Lihat semua {products.length} produk</span>
+                  <span>{t(`Lihat semua ${products.length} produk`, `View all ${products.length} products`)}</span>
                   <ArrowRight size={15} />
                 </Link>
               </div>
@@ -296,33 +313,39 @@ export function HomePage({
           <div className="rounded-2xl bg-white border border-[#00381E]/15 p-6 sm:p-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <RevealText className="max-w-xl space-y-2">
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00512C]">
-                Eceran &amp; Suplai Kedai (B2B)
+                {t("Eceran & Suplai Kedai (B2B)", "Retail & Wholesale Supply (B2B)")}
               </p>
               <h2 className="font-display text-2xl sm:text-4xl font-normal tracking-tight leading-[1.15] text-[#00381E]">
-                Butuh suplai kopi rutin untuk kafe atau hotel?
+                {t("Butuh suplai kopi rutin untuk kafe atau hotel?", "Need consistent coffee supply for your cafe or hotel?")}
               </h2>
               <p className="text-sm text-[#3E5244] leading-relaxed">
-                Tersedia harga khusus mitra kedai kopi dari Yogyakarta &amp; Lombok. Konsultasikan profil sangrai yang pas langsung via WhatsApp.
+                {t(
+                  "Tersedia harga khusus mitra kedai kopi dari Yogyakarta & Lombok. Konsultasikan profil sangrai yang pas langsung via WhatsApp.",
+                  "Special wholesale pricing available from our Yogyakarta & Lombok hubs. Discuss your ideal roast profile directly via WhatsApp."
+                )}
               </p>
             </RevealText>
 
             <div className="flex flex-wrap gap-3 shrink-0">
               <a
                 href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                  "Halo Tanabrew Roastery, saya ingin konsultasi suplai kopi B2B / harga khusus kafe."
+                  t(
+                    "Halo Tanabrew Roastery, saya ingin konsultasi suplai kopi B2B / harga khusus kafe.",
+                    "Hello Tanabrew Roastery, I would like to inquire about wholesale / B2B coffee supply."
+                  )
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#D98A2B] px-5 py-2.5 text-sm font-bold text-[#111A14] hover:brightness-95 transition-all"
               >
                 <MessageCircle size={17} />
-                Chat WhatsApp Admin
+                {t("Chat WhatsApp Admin", "Chat Admin on WhatsApp")}
               </a>
               <Link
                 to="/panduan-seduh"
                 className="inline-flex min-h-[44px] items-center rounded-lg border border-[#00381E]/25 px-5 py-2.5 text-sm font-medium text-[#00381E] hover:bg-[#F4F7F3] transition-colors"
               >
-                Lihat Panduan Seduh
+                {t("Lihat Panduan Seduh", "View Brew Guides")}
               </Link>
             </div>
           </div>

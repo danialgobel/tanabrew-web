@@ -9,6 +9,7 @@ import {
   isCoffeeBeanProduct,
   type PublicProduct,
 } from "@/lib/storeApi";
+import { useLanguage } from "@/lib/i18n";
 
 interface ProductDetailPageProps {
   products: PublicProduct[];
@@ -28,6 +29,7 @@ export function ProductDetailPage({
   onAddToCart,
 }: ProductDetailPageProps) {
   const { id } = useParams<{ id: string }>();
+  const { t } = useLanguage();
   const product = products.find((p) => p.id === id);
 
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
@@ -114,7 +116,7 @@ export function ProductDetailPage({
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00512C] hover:underline"
         >
           <ArrowLeft size={15} />
-          Kembali ke Katalog
+          {t("Kembali ke Katalog", "Back to Shop")}
         </Link>
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start">
@@ -160,7 +162,7 @@ export function ProductDetailPage({
                     outOfStock ? "bg-red-100 text-red-800" : "bg-[#DCEADF] text-[#00381E]"
                   }`}
                 >
-                  {outOfStock ? "Stok Habis" : `Stok Tersedia: ${product.total_stok}`}
+                  {outOfStock ? t("Stok Habis", "Sold Out") : t(`Stok Tersedia: ${product.total_stok}`, `In Stock: ${product.total_stok}`)}
                 </span>
               </div>
 
@@ -192,7 +194,7 @@ export function ProductDetailPage({
             {variants.length > 0 && (
               <div className="space-y-2">
                 <p className="text-xs font-bold uppercase tracking-wide text-[#00512C]">
-                  Ukuran Kemasan
+                  {t("Ukuran Kemasan", "Bag Size")}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {variants.map((v, idx) => {
@@ -223,7 +225,7 @@ export function ProductDetailPage({
                   htmlFor="detail-grind"
                   className="block text-xs font-bold uppercase tracking-wide text-[#00512C]"
                 >
-                  Pilih Gilingan
+                  {t("Pilih Gilingan", "Grind Type")}
                 </label>
                 <select
                   id="detail-grind"
@@ -245,7 +247,7 @@ export function ProductDetailPage({
             <div className="border-t border-b border-[#00381E]/15 py-4 space-y-4">
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wide text-[#3E5244]">
-                  Harga {activeVariantLabel ? `(${activeVariantLabel})` : ""}
+                  {t("Harga", "Price")} {activeVariantLabel ? `(${activeVariantLabel})` : ""}
                 </span>
                 <span className="font-display text-3xl font-normal tabular-nums text-[#00381E]">
                   {formatRupiah(unitPrice)}
@@ -291,7 +293,7 @@ export function ProductDetailPage({
                   }
                   className="flex-1 min-h-[46px] rounded-xl bg-[#00381E] px-5 py-3 text-sm font-semibold text-white hover:bg-[#00512C] active:scale-[0.98] transition-all disabled:bg-[#DCEADF] disabled:text-[#3E5244] disabled:cursor-not-allowed"
                 >
-                  {outOfStock ? "Stok Habis" : "Tambah ke Pesanan"}
+                  {outOfStock ? t("Stok Habis", "Sold Out") : t("Tambah ke Pesanan", "Add to Cart")}
                 </button>
               </div>
             </div>
@@ -314,7 +316,7 @@ export function ProductDetailPage({
             <ul className="space-y-1.5 text-xs text-[#3E5244]">
               <li className="flex items-center gap-2">
                 <Check size={14} className="text-[#00512C]" />
-                <span>Konfirmasi pengiriman &amp; pembayaran langsung bersama admin WhatsApp</span>
+                <span>{t("Konfirmasi pengiriman & pembayaran langsung bersama admin WhatsApp", "Delivery & payment confirmation directly with our WhatsApp team")}</span>
               </li>
             </ul>
 
@@ -326,7 +328,7 @@ export function ProductDetailPage({
                   onClick={() => setNotesOpen((prev) => !prev)}
                   className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-[#00381E]"
                 >
-                  <span>Catatan Roaster</span>
+                  <span>{t("Catatan Roaster", "Roaster Notes")}</span>
                   <motion.span
                     animate={{ rotate: notesOpen ? 180 : 0 }}
                     transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}

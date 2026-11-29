@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Search, RefreshCw, AlertCircle, Package } from "lucide-react";
 import { inferBrewCategory, type PublicProduct } from "@/lib/storeApi";
+import { useLanguage } from "@/lib/i18n";
 import { ProductCard } from "@/components/ProductCard";
 import { RevealText } from "@/components/RevealText";
 
@@ -13,13 +14,6 @@ interface CatalogPageProps {
   onRetry: () => void;
   onQuickAdd: (product: PublicProduct) => void;
 }
-
-const BREW_TABS = [
-  { key: "semua", label: "Semua Produk" },
-  { key: "espresso", label: "Espresso" },
-  { key: "filter", label: "Filter" },
-  { key: "other", label: "Sirup & Bahan" },
-] as const;
 
 export function CatalogPage({
   products,
@@ -32,6 +26,14 @@ export function CatalogPage({
   const activeBrew = searchParams.get("brew") || "semua";
   const [searchQuery, setSearchQuery] = useState("");
   const [inStockOnly, setInStockOnly] = useState(false);
+  const { t } = useLanguage();
+
+  const brewTabs = [
+    { key: "semua", label: t("Semua", "All") },
+    { key: "espresso", label: "Espresso" },
+    { key: "filter", label: "Filter" },
+    { key: "other", label: t("Sirup & Bahan", "Syrups & Pantry") },
+  ];
 
   const setBrewTab = (key: string) => {
     if (key === "semua") {
@@ -69,10 +71,10 @@ export function CatalogPage({
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-end">
           <RevealText className="lg:col-span-7 space-y-1.5">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00512C]">
-              Katalog Roastery
+              {t("Katalog Roastery", "Roastery Catalog")}
             </p>
             <h1 className="font-display text-3xl sm:text-5xl font-normal tracking-tight leading-[1.15] text-[#00381E]">
-              Semua kopi &amp; bahan seduh
+              {t("Semua kopi & bahan seduh", "All coffees & pantry essentials")}
             </h1>
           </RevealText>
 
@@ -85,8 +87,8 @@ export function CatalogPage({
               <input
                 id="catalog-search"
                 type="search"
-                aria-label="Cari produk Tanabrew"
-                placeholder="Cari nama kopi, asal, atau bahan..."
+                aria-label={t("Cari produk Tanabrew", "Search Tanabrew products")}
+                placeholder={t("Cari nama kopi, asal, atau bahan...", "Search coffee, origin, or syrups...")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full min-h-[44px] rounded-xl border border-[#00381E]/25 bg-white pl-10 pr-4 text-sm text-[#111A14] placeholder:text-[#3E5244]/75"
@@ -95,13 +97,14 @@ export function CatalogPage({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* Single-row crisp filter bar (never wraps into tall 2-line oval) */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div
             role="tablist"
-            aria-label="Filter jenis seduh"
-            className="flex flex-wrap items-center gap-1 rounded-full border border-[#00381E]/15 bg-white p-1"
+            aria-label={t("Filter jenis seduh", "Filter by brew type")}
+            className="inline-flex flex-nowrap overflow-x-auto max-w-full items-center gap-1 rounded-full border border-[#00381E]/15 bg-white p-1"
           >
-            {BREW_TABS.map((tab) => {
+            {brewTabs.map((tab) => {
               const active = activeBrew === tab.key;
               return (
                 <button
@@ -110,7 +113,7 @@ export function CatalogPage({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setBrewTab(tab.key)}
-                  className={`relative min-h-[38px] rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors duration-300 ${
+                  className={`relative whitespace-nowrap min-h-[34px] rounded-full px-3 sm:px-4 py-1 text-xs sm:text-sm font-medium transition-colors duration-300 ${
                     active ? "text-white" : "text-[#111A14] hover:text-[#00512C]"
                   }`}
                 >
@@ -131,13 +134,15 @@ export function CatalogPage({
             type="button"
             aria-pressed={inStockOnly}
             onClick={() => setInStockOnly((prev) => !prev)}
-            className={`min-h-[40px] rounded-full border px-4 py-1.5 text-xs font-medium transition-all duration-300 ${
+            className={`min-h-[38px] rounded-full border px-4 py-1.5 text-xs font-medium transition-all duration-300 ${
               inStockOnly
                 ? "border-[#00381E] bg-[#DCEADF] text-[#00381E]"
                 : "border-[#00381E]/20 bg-white text-[#3E5244] hover:bg-[#DCEADF]/40"
             }`}
           >
-            {inStockOnly ? "Menampilkan stok tersedia" : "Semua stok"}
+            {inStockOnly
+              ? t("Menampilkan stok tersedia", "Showing in-stock only")
+              : t("Semua stok", "All stock")}
           </button>
         </div>
 
@@ -161,17 +166,17 @@ export function CatalogPage({
               className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#00381E] px-5 py-2.5 text-sm font-medium text-white"
             >
               <RefreshCw size={16} />
-              Muat Ulang Katalog
+              {t("Muat Ulang Katalog", "Reload Catalog")}
             </button>
           </div>
         ) : filteredProducts.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#00381E]/25 bg-white p-10 text-center space-y-3 max-w-xl mx-auto">
             <Package size={32} className="mx-auto text-[#00512C]" />
             <h2 className="text-lg font-medium text-[#111A14]">
-              Produk tidak ditemukan
+              {t("Produk tidak ditemukan", "No products found")}
             </h2>
             <p className="text-sm text-[#3E5244]">
-              Coba ubah kata kunci atau pilih tab Semua Produk.
+              {t("Coba ubah kata kunci atau pilih tab Semua.", "Try adjusting your search or selecting All.")}
             </p>
             <button
               type="button"
@@ -182,7 +187,7 @@ export function CatalogPage({
               }}
               className="rounded-lg bg-[#00381E] px-5 py-2 text-sm font-medium text-white"
             >
-              Tampilkan Semua Produk
+              {t("Tampilkan Semua Produk", "Show All Products")}
             </button>
           </div>
         ) : (

@@ -2,8 +2,10 @@ import { useState, type FormEvent } from "react";
 import { MessageCircle, Check } from "lucide-react";
 import { LOMBOK_WHATSAPP_NUMBER, WHATSAPP_NUMBER } from "@/lib/storeApi";
 import { RevealText } from "@/components/RevealText";
+import { useLanguage } from "@/lib/i18n";
 
 export function WholesalePage() {
+  const { t } = useLanguage();
   const [businessName, setBusinessName] = useState("");
   const [city, setCity] = useState("Yogyakarta / Jawa");
   const [monthlyNeed, setMonthlyNeed] = useState("10 - 30 kg / bulan");
@@ -34,10 +36,10 @@ export function WholesalePage() {
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start">
         <RevealText className="md:col-span-6 space-y-4">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00512C]">
-            Suplai Kafe, Hotel &amp; Kantor (B2B)
+            {t("Suplai Kafe, Hotel & Kantor (B2B)", "Cafe, Hotel & Office Supply (B2B)")}
           </p>
           <h1 className="font-display text-3xl sm:text-5xl font-normal tracking-tight leading-[1.15] text-[#00381E]">
-            Mitra sangrai untuk bisnis kopi Anda
+            {t("Mitra sangrai untuk bisnis kopi Anda", "Roasting partner for your coffee business")}
           </h1>
           <p className="text-sm sm:text-base text-[#3E5244] leading-relaxed">
             Kami membantu kedai kopi, restoran, dan kantor menjaga rasa minuman tetap konsisten dengan pasokan biji kopi segar dari Yogyakarta maupun Lombok.

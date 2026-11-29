@@ -8,6 +8,7 @@ import {
   submitWebOrder,
   type CartItem,
 } from "@/lib/storeApi";
+import { useLanguage } from "@/lib/i18n";
 
 interface CartDrawerProps {
   open: boolean;
@@ -26,6 +27,7 @@ export function CartDrawer({
   onRemoveItem,
   onClearCart,
 }: CartDrawerProps) {
+  const { t } = useLanguage();
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
@@ -134,10 +136,10 @@ export function CartDrawer({
             <div className="flex items-center justify-between border-b border-[#00381E]/15 bg-[#00381E] px-5 py-4 text-white">
               <div>
                 <h2 className="font-display text-xl font-normal tracking-wide">
-                  Daftar Pesanan
+                  {t("Daftar Pesanan", "Your Order")}
                 </h2>
                 <p className="text-xs text-[#DCEADF]">
-                  Konfirmasi pesanan langsung ke WhatsApp Tanabrew
+                  {t("Konfirmasi pesanan langsung ke WhatsApp Tanabrew", "Confirm your order directly via WhatsApp")}
                 </p>
               </div>
               <button
@@ -346,7 +348,7 @@ export function CartDrawer({
             {!completedOrder && items.length > 0 && (
               <div className="border-t border-[#00381E]/15 bg-white p-5 space-y-3">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-semibold text-[#3E5244]">Estimasi Total</span>
+                  <span className="font-semibold text-[#3E5244]">{t("Estimasi Total", "Estimated Total")}</span>
                   <span className="font-display text-2xl font-normal text-[#00381E]">
                     {formatRupiah(totalEstimated)}
                   </span>
@@ -358,7 +360,9 @@ export function CartDrawer({
                   className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#D98A2B] px-5 py-3 text-sm font-bold text-[#111A14] hover:brightness-95 transition-all disabled:opacity-50"
                 >
                   <MessageCircle size={18} />
-                  {submitting ? "Mengirim Notifikasi Pesanan..." : "Pesan via WhatsApp"}
+                  {submitting
+                    ? t("Mengirim Notifikasi Pesanan...", "Sending Order Notification...")
+                    : t("Pesan via WhatsApp", "Order via WhatsApp")}
                 </button>
               </div>
             )}

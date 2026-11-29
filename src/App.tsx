@@ -13,6 +13,8 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CookieBanner } from "@/components/CookieBanner";
+import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
+import { LanguageProvider, useLanguage } from "@/lib/i18n";
 import { HomePage } from "@/pages/HomePage";
 import { CatalogPage } from "@/pages/CatalogPage";
 import { ProductDetailPage } from "@/pages/ProductDetailPage";
@@ -113,7 +115,8 @@ function AppRoutes({
   );
 }
 
-export function App() {
+function AppShell() {
+  const { t } = useLanguage();
   const [products, setProducts] = useState<PublicProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -254,6 +257,7 @@ export function App() {
 
         <Footer />
         <CookieBanner />
+        <FloatingWhatsApp hasMobileCartBar={cartCount > 0 && !cartOpen} />
 
         {cartCount > 0 && !cartOpen && (
           <div className="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#00381E]/20 bg-[#00381E] px-4 py-3 text-white shadow-2xl">
@@ -262,7 +266,7 @@ export function App() {
               onClick={handleOpenCart}
               className="flex min-h-[44px] w-full items-center justify-between rounded-lg bg-[#D98A2B] px-4 py-2 text-sm font-bold text-[#111A14]"
             >
-              <span>Lihat Pesanan ({cartCount} item)</span>
+              <span>{t(`Lihat Pesanan (${cartCount} item)`, `View Cart (${cartCount} items)`)}</span>
               <span>{formatRupiah(cartTotal)}</span>
             </button>
           </div>
@@ -278,6 +282,14 @@ export function App() {
         />
       </div>
     </BrowserRouter>
+  );
+}
+
+export function App() {
+  return (
+    <LanguageProvider>
+      <AppShell />
+    </LanguageProvider>
   );
 }
 

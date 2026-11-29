@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, MessageCircle } from "lucide-react";
 import { LOMBOK_WHATSAPP_NUMBER, SHOPEE_STORE_URL, WHATSAPP_NUMBER } from "@/lib/storeApi";
 import { RevealText } from "@/components/RevealText";
+import { useLanguage } from "@/lib/i18n";
 
 const LOCATIONS = [
   {
@@ -28,6 +29,7 @@ const LOCATIONS = [
 
 export function AboutLocationsPage() {
   const [openId, setOpenId] = useState<string>("yogyakarta");
+  const { t } = useLanguage();
 
   return (
     <div className="bg-[#F4F7F3] text-[#111A14]">
@@ -46,10 +48,10 @@ export function AboutLocationsPage() {
 
           <RevealText className="lg:col-span-7 space-y-4">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00512C]">
-              Tentang Tanabrew Roastery
+              {t("Tentang Tanabrew Roastery", "About Tanabrew Roastery")}
             </p>
             <h1 className="font-display text-3xl sm:text-5xl font-normal tracking-tight leading-[1.15] text-[#00381E]">
-              Disangrai rapi untuk seduhan harian &amp; kedai kopi
+              {t("Disangrai rapi untuk seduhan harian & kedai kopi", "Carefully roasted for daily brews & coffee bars")}
             </h1>
             <p className="text-sm sm:text-base text-[#3E5244] leading-relaxed">
               Tanabrew Roastery menyangrai biji kopi pilihan dari berbagai daerah di Indonesia, menjaga profil rasa tetap konsisten baik untuk penikmat kopi rumahan maupun mitra kedai kopi.

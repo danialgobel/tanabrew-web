@@ -1,6 +1,8 @@
 import { RevealText } from "@/components/RevealText";
+import { useLanguage } from "@/lib/i18n";
 
 export function FaqPage() {
+  const { t } = useLanguage();
   const items = [
     {
       q: "Bagaimana cara memesan biji kopi atau produk lainnya?",
@@ -24,9 +26,9 @@ export function FaqPage() {
     <section className="bg-[#F4F7F3] text-[#111A14] py-8 sm:py-12">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 space-y-6">
         <RevealText>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00512C]">Bantuan</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00512C]">{t("Bantuan", "Help")}</p>
           <h1 className="font-display text-3xl sm:text-5xl font-normal leading-[1.15] text-[#00381E]">
-            Tanya Jawab
+            {t("Tanya Jawab", "Frequently Asked Questions")}
           </h1>
         </RevealText>
 
@@ -44,13 +46,14 @@ export function FaqPage() {
 }
 
 export function PrivacyPage() {
+  const { t } = useLanguage();
   return (
     <section className="bg-[#F4F7F3] text-[#111A14] py-8 sm:py-12">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 space-y-5 text-sm text-[#3E5244] leading-relaxed">
         <RevealText>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00512C]">Informasi Legal</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00512C]">{t("Informasi Legal", "Legal Information")}</p>
           <h1 className="font-display text-3xl sm:text-5xl font-normal leading-[1.15] text-[#00381E]">
-            Kebijakan Privasi
+            {t("Kebijakan Privasi", "Privacy Policy")}
           </h1>
         </RevealText>
         <p>
@@ -65,13 +68,14 @@ export function PrivacyPage() {
 }
 
 export function ReturnPolicyPage() {
+  const { t } = useLanguage();
   return (
     <section className="bg-[#F4F7F3] text-[#111A14] py-8 sm:py-12">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 space-y-5 text-sm text-[#3E5244] leading-relaxed">
         <RevealText>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00512C]">Garansi Layanan</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00512C]">{t("Garansi Layanan", "Service Guarantee")}</p>
           <h1 className="font-display text-3xl sm:text-5xl font-normal leading-[1.15] text-[#00381E]">
-            Kebijakan Retur &amp; Penggantian
+            {t("Kebijakan Retur & Penggantian", "Return & Replacement Policy")}
           </h1>
         </RevealText>
         <p>
