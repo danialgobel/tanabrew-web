@@ -32,6 +32,7 @@ export function CartDrawer({
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
   const [notes, setNotes] = useState("");
+  const [honeypot, setHoneypot] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
   const [completedOrder, setCompletedOrder] = useState<{
@@ -85,6 +86,7 @@ export function CartDrawer({
       customer_phone: cleanPhone,
       customer_address: customerAddress.trim(),
       notes: notes.trim(),
+      company_website: honeypot,
       items: items.map((item) => ({
         product_id: item.product.id,
         nama_barang: item.product.nama_barang,
@@ -270,6 +272,15 @@ export function CartDrawer({
                   </ul>
 
                   <form id="wa-order-form" onSubmit={handleSubmit} className="space-y-3 border-t border-[#00381E]/15 pt-4">
+                    <input
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      value={honeypot}
+                      onChange={(e) => setHoneypot(e.target.value)}
+                      className="hidden"
+                    />
                     <h3 className="text-sm font-bold uppercase tracking-wide text-[#00381E]">
                       Data Pemesan
                     </h3>

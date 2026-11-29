@@ -87,6 +87,7 @@ export interface OrderSubmissionPayload {
   customer_phone: string;
   customer_address: string;
   notes: string;
+  company_website?: string;
   items: {
     product_id: string;
     nama_barang: string;
@@ -122,6 +123,34 @@ export const getApiEndpoint = () => {
   }
   return `${DEFAULT_API_BASE}/api/public-store`;
 };
+
+export const getVisitorEndpoint = () => {
+  const configured = import.meta.env.VITE_TANABREW_API_URL?.trim();
+  if (configured) {
+    return `${configured.replace(/\/$/, "")}/api/visitor-event`;
+  }
+  if (import.meta.env.DEV) {
+    return "/api/visitor-event";
+  }
+  return `${DEFAULT_API_BASE}/api/visitor-event`;
+};
+
+export function trackWebsiteVisit(): void {
+  if (typeof window === "undefined") return;
+  if (navigator.webdriver) return;
+  try {
+    if (sessionStorage.getItem("tanabrew_visit_pinged")) return;
+    sessionStorage.setItem("tanabrew_visit_pinged", "1");
+    void fetch(getVisitorEndpoint(), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event: "VISIT_WEB" }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // Ignore storage/network errors
+  }
+}
 
 export const formatRupiah = (value: number) =>
   `Rp ${Math.max(0, Number(value) || 0).toLocaleString("id-ID")}`;

@@ -5,6 +5,7 @@ import {
   fetchPublicProducts,
   formatRupiah,
   isCoffeeBeanProduct,
+  trackWebsiteVisit,
   type CartItem,
   type PublicProduct,
 } from "@/lib/storeApi";
@@ -140,6 +141,7 @@ function AppShell() {
 
   useEffect(() => {
     void loadProducts();
+    trackWebsiteVisit();
   }, [loadProducts]);
 
   const handleAddToCart = useCallback(
