@@ -1,6 +1,6 @@
-import { useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import {
   formatRupiah,
@@ -28,12 +28,6 @@ export function HomePage({
   onRetry,
   onQuickAdd,
 }: HomePageProps) {
-  const heroRef = useRef<HTMLElement | null>(null);
-  const { scrollYProgress: heroScroll } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-  const heroBgY = useTransform(heroScroll, [0, 1], ["0%", "14%"]);
 
   const { espressoStats, filterStats, otherStats, featuredProducts } = useMemo(() => {
     const espresso = products.filter((p) => inferBrewCategory(p) === "espresso");
@@ -101,22 +95,15 @@ export function HomePage({
   return (
     <div>
       {/* Compact Editorial Hero — keeps top of next section peeking cleanly */}
-      <section
-        ref={heroRef}
-        className="relative flex min-h-[54svh] sm:min-h-[60svh] flex-col justify-between overflow-hidden bg-[#002614] text-white"
-      >
-        <motion.div
-          aria-hidden="true"
-          style={{ y: heroBgY }}
-          className="absolute inset-0 will-change-transform"
-        >
+      <section className="relative flex min-h-[52svh] sm:min-h-[58svh] flex-col justify-between overflow-hidden bg-[#002614] text-white">
+        <div aria-hidden="true" className="absolute inset-0">
           <img
             src="/images/hero-roastery.jpg"
             alt="Seduhan kopi specialty dan biji kopi sangrai Tanabrew"
             className="h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#002614]/92 via-[#00381E]/75 to-[#002614]/45" />
-        </motion.div>
+        </div>
 
         <div className="relative z-10 mx-auto w-full max-w-7xl flex-1 flex flex-col justify-center px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <div className="max-w-2xl space-y-4">
@@ -186,11 +173,15 @@ export function HomePage({
             </h2>
           </RevealText>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-2 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:pb-0">
             {brewCollections.map((col, idx) => (
-              <RevealText key={col.key} delay={idx * 0.1}>
+              <RevealText
+                key={col.key}
+                delay={idx * 0.1}
+                className="w-[46vw] min-w-[168px] shrink-0 snap-start sm:w-auto sm:min-w-0"
+              >
                 <Link to={col.to} className="group block">
-                  <div className="relative aspect-[4/3] sm:aspect-square w-full overflow-hidden rounded-xl bg-[#EAE5DC]">
+                  <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#EAE5DC]">
                     {col.img ? (
                       <img
                         src={col.img}

@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { motion, useInView } from "framer-motion";
+import { useEffect, useRef, type ReactNode } from "react";
 
 interface RevealTextProps {
   children: ReactNode;
@@ -8,35 +7,54 @@ interface RevealTextProps {
 }
 
 /**
- * Reliable scroll-triggered reveal.
- * Observes a stationary outer wrapper (never shifted off-box) and includes
- * a visibility safeguard so content can never remain stuck invisible.
+ * Zero-re-render GPU reveal using IntersectionObserver with +120px bottom margin
+ * so elements are already gliding into place before entering the visible fold.
  */
 export function RevealText({ children, className = "", delay = 0 }: RevealTextProps) {
-  const outerRef = useRef<HTMLDivElement | null>(null);
-  const inView = useInView(outerRef, { once: true, amount: 0.04 });
-  const [revealed, setRevealed] = useState(false);
+  const ref = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (inView) {
-      setRevealed(true);
+    const el = ref.current;
+    if (!el) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      el.classList.add("is-visible");
+      return;
     }
-  }, [inView]);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            el.classList.add("is-visible");
+            observer.disconnect();
+            break;
+          }
+        }
+      },
+      { rootMargin: "120px 0px 120px 0px", threshold: 0.01 }
+    );
+
+    observer.observe(el);
+
+    // Failsafe so content is never stuck hidden
+    const fallback = window.setTimeout(() => {
+      el.classList.add("is-visible");
+    }, 900);
+
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(fallback);
+    };
+  }, []);
 
   return (
-    <div ref={outerRef} className={className}>
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-        transition={{
-          duration: 1.05,
-          delay,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-        className="pb-1"
-      >
-        {children}
-      </motion.div>
+    <div
+      ref={ref}
+      style={delay > 0 ? { transitionDelay: `${Math.round(delay * 1000)}ms` } : undefined}
+      className={`reveal-block pb-1 ${className}`}
+    >
+      {children}
     </div>
   );
 }

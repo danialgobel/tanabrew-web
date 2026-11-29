@@ -34,11 +34,11 @@ export function CookieBanner() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed bottom-3 inset-x-3 sm:left-auto sm:right-5 sm:max-w-md z-40 rounded-2xl border border-[#00381E]/15 bg-white p-4 shadow-xl text-xs text-[#111A14]"
+          className="fixed bottom-3 inset-x-3 sm:left-auto sm:right-5 sm:max-w-md z-50 rounded-2xl border border-[#00381E]/15 bg-white p-4 shadow-xl text-xs text-[#111A14]"
         >
           <p className="leading-relaxed text-[#3E5244]">
             Kami menggunakan penyimpanan browser untuk menyimpan daftar pesanan Anda agar tetap nyaman saat memilih kopi.{" "}
-            <Link to="/privasi" className="font-semibold text-[#00381E] underline">
+            <Link to="/privasi" onClick={dismiss} className="font-semibold text-[#00381E] underline">
               Baca kebijakan privasi
             </Link>
             .

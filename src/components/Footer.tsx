@@ -103,7 +103,7 @@ export function Footer() {
 
         <div className="mt-8 border-t border-white/15 pt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs text-[#DCEADF]/85">
           <p>&copy; 2026 Tanabrew Roastery. Hak cipta dilindungi.</p>
-          <p>Stok terhubung langsung dengan sistem roastery.</p>
+          <p>Disangrai segar di Yogyakarta &amp; didistribusikan ke seluruh Indonesia.</p>
         </div>
       </div>
     </footer>

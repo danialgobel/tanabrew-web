@@ -118,9 +118,9 @@ export function ProductDetailPage({
         </Link>
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start">
-          {/* 1:1 Product Image */}
+          {/* 1:1 on desktop, compact 16:10 on mobile so price & CTA stay visible */}
           <div className="md:col-span-6">
-            <div className="aspect-square w-full overflow-hidden rounded-2xl bg-[#EAE5DC]">
+            <div className="aspect-[16/10] max-h-56 sm:max-h-64 md:max-h-none md:aspect-square w-full overflow-hidden rounded-2xl bg-[#EAE5DC]">
               {product.image_url ? (
                 <img
                   src={product.image_url}
@@ -312,10 +312,6 @@ export function ProductDetailPage({
 
             {/* Fulfillment bullets */}
             <ul className="space-y-1.5 text-xs text-[#3E5244]">
-              <li className="flex items-center gap-2">
-                <Check size={14} className="text-[#00512C]" />
-                <span>Stok tersinkron langsung dengan gudang Yogyakarta &amp; Lombok</span>
-              </li>
               <li className="flex items-center gap-2">
                 <Check size={14} className="text-[#00512C]" />
                 <span>Konfirmasi pengiriman &amp; pembayaran langsung bersama admin WhatsApp</span>

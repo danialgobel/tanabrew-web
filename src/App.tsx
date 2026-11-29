@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   fetchPublicProducts,
   formatRupiah,
@@ -49,70 +49,67 @@ function AppRoutes({
   }, [location.pathname, location.search]);
 
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={location.pathname}
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <Routes location={location}>
-          <Route
-            path="/"
-            element={
-              <HomePage
-                products={products}
-                loading={loading}
-                error={error}
-                onRetry={loadProducts}
-                onQuickAdd={onQuickAdd}
-              />
-            }
-          />
-          <Route
-            path="/katalog"
-            element={
-              <CatalogPage
-                products={products}
-                loading={loading}
-                error={error}
-                onRetry={loadProducts}
-                onQuickAdd={onQuickAdd}
-              />
-            }
-          />
-          <Route
-            path="/produk/:id"
-            element={
-              <ProductDetailPage
-                products={products}
-                loading={loading}
-                onAddToCart={onAddToCart}
-              />
-            }
-          />
-          <Route path="/panduan-seduh" element={<BrewGuidesPage />} />
-          <Route path="/wholesale" element={<WholesalePage />} />
-          <Route path="/tentang" element={<AboutLocationsPage />} />
-          <Route path="/tanya-jawab" element={<FaqPage />} />
-          <Route path="/privasi" element={<PrivacyPage />} />
-          <Route path="/kebijakan-retur" element={<ReturnPolicyPage />} />
-          <Route
-            path="*"
-            element={
-              <HomePage
-                products={products}
-                loading={loading}
-                error={error}
-                onRetry={loadProducts}
-                onQuickAdd={onQuickAdd}
-              />
-            }
-          />
-        </Routes>
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      key={location.pathname}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <Routes location={location}>
+        <Route
+          path="/"
+          element={
+            <HomePage
+              products={products}
+              loading={loading}
+              error={error}
+              onRetry={loadProducts}
+              onQuickAdd={onQuickAdd}
+            />
+          }
+        />
+        <Route
+          path="/katalog"
+          element={
+            <CatalogPage
+              products={products}
+              loading={loading}
+              error={error}
+              onRetry={loadProducts}
+              onQuickAdd={onQuickAdd}
+            />
+          }
+        />
+        <Route
+          path="/produk/:id"
+          element={
+            <ProductDetailPage
+              products={products}
+              loading={loading}
+              onAddToCart={onAddToCart}
+            />
+          }
+        />
+        <Route path="/panduan-seduh" element={<BrewGuidesPage />} />
+        <Route path="/wholesale" element={<WholesalePage />} />
+        <Route path="/tentang" element={<AboutLocationsPage />} />
+        <Route path="/tanya-jawab" element={<FaqPage />} />
+        <Route path="/privasi" element={<PrivacyPage />} />
+        <Route path="/kebijakan-retur" element={<ReturnPolicyPage />} />
+        <Route
+          path="*"
+          element={
+            <HomePage
+              products={products}
+              loading={loading}
+              error={error}
+              onRetry={loadProducts}
+              onQuickAdd={onQuickAdd}
+            />
+          }
+        />
+      </Routes>
+    </motion.div>
   );
 }
 

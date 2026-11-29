@@ -7,11 +7,11 @@
  */
 
 export const POINT_COUNT = 5;
-const VISCOSITY = 9;
-const DAMPING = 0.085;
+const VISCOSITY = 6;
+const DAMPING = 0.08;
 const MAX_FORCE = 26;
 const MIN_FORCE = 8;
-const MAX_DISPLACEMENT_BASE = 46;
+const MAX_DISPLACEMENT_BASE = 48;
 
 function gaussianWeight(i: number, center: number, sigma = 1.55): number {
   return Math.exp(-((i - center) ** 2) / (2 * sigma ** 2));
