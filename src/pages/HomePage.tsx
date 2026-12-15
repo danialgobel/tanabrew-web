@@ -110,7 +110,7 @@ export function HomePage({
   return (
     <div>
       {/* Compact Editorial Hero */}
-      <section className="relative flex flex-col justify-between overflow-hidden bg-[#002614] text-white sm:min-h-[68svh] lg:min-h-[76svh] lg:max-h-[760px]">
+      <section className="relative flex flex-col justify-between overflow-hidden bg-[#002614] text-white sm:aspect-[16/9] sm:max-h-[92svh]">
         {/* Mobile: Full 16:9 uncropped photo on top so text & products never clash */}
         <div className="relative aspect-[16/9] w-full overflow-hidden sm:hidden">
           <img
@@ -123,14 +123,14 @@ export function HomePage({
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#002614] to-transparent" />
         </div>
 
-        {/* Tablet & Desktop: Full-bleed background with crisp clear right side & dark readable left side */}
+        {/* Tablet & Desktop: Full-bleed 16:9 background with crisp clear right side & dark readable left side */}
         <div aria-hidden="true" className="hidden sm:block absolute inset-0">
           <img
             src="/images/hero-roastery.webp"
             alt={t("Seduhan kopi specialty dan biji kopi sangrai Tanabrew", "Specialty coffee brewing and roasted beans at Tanabrew")}
             fetchPriority="high"
             decoding="async"
-            className="h-full w-full object-cover object-[center_22%]"
+            className="h-full w-full object-cover object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#001F10]/95 via-[#002614]/75 via-45% to-transparent" />
         </div>
@@ -190,7 +190,7 @@ export function HomePage({
         </div>
 
         <div className="relative z-10">
-          <ElasticWaveDivider fillColor="#F4F7F3" />
+          <ElasticWaveDivider fillColor="#F4F7F3" className="sm:!mt-0 sm:-mb-px" />
         </div>
       </section>
 
