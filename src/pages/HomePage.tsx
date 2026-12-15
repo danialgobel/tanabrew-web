@@ -110,19 +110,32 @@ export function HomePage({
   return (
     <div>
       {/* Compact Editorial Hero */}
-      <section className="relative flex min-h-[52svh] sm:min-h-[58svh] flex-col justify-between overflow-hidden bg-[#002614] text-white">
-        <div aria-hidden="true" className="absolute inset-0">
+      <section className="relative flex flex-col justify-between overflow-hidden bg-[#002614] text-white sm:min-h-[68svh] lg:min-h-[76svh] lg:max-h-[760px]">
+        {/* Mobile: Full 16:9 uncropped photo on top so text & products never clash */}
+        <div className="relative aspect-[16/9] w-full overflow-hidden sm:hidden">
           <img
-            src="/images/hero-roastery.jpg"
+            src="/images/hero-roastery.webp"
             alt={t("Seduhan kopi specialty dan biji kopi sangrai Tanabrew", "Specialty coffee brewing and roasted beans at Tanabrew")}
             fetchPriority="high"
             decoding="async"
-            className="h-full w-full object-cover object-[68%_center] sm:object-center"
+            className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#002614]/92 via-[#00381E]/75 to-[#002614]/45" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#002614] to-transparent" />
         </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-7xl flex-1 flex flex-col justify-center px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        {/* Tablet & Desktop: Full-bleed background with crisp clear right side & dark readable left side */}
+        <div aria-hidden="true" className="hidden sm:block absolute inset-0">
+          <img
+            src="/images/hero-roastery.webp"
+            alt={t("Seduhan kopi specialty dan biji kopi sangrai Tanabrew", "Specialty coffee brewing and roasted beans at Tanabrew")}
+            fetchPriority="high"
+            decoding="async"
+            className="h-full w-full object-cover object-[center_22%]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#001F10]/95 via-[#002614]/75 via-45% to-transparent" />
+        </div>
+
+        <div className="relative z-10 mx-auto w-full max-w-7xl flex-1 flex flex-col justify-center px-4 pt-4 pb-10 sm:px-6 sm:py-16 lg:px-8">
           <div className="max-w-2xl space-y-4">
             <motion.p
               initial={{ opacity: 0, y: 18 }}
