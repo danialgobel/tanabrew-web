@@ -1,11 +1,21 @@
 import { useState, type FormEvent } from "react";
 import { MessageCircle, Check } from "lucide-react";
-import { LOMBOK_WHATSAPP_NUMBER, WHATSAPP_NUMBER } from "@/lib/storeApi";
+import {
+  LOMBOK_WHATSAPP_NUMBER,
+  WHATSAPP_NUMBER,
+  type PublicProduct,
+} from "@/lib/storeApi";
 import { RevealText } from "@/components/RevealText";
+import {
+  ScrollSlideMiniCards,
+  pickShowcaseProduct,
+} from "@/components/ScrollSlideMiniCards";
 import { useLanguage } from "@/lib/i18n";
 
-export function WholesalePage() {
+export function WholesalePage({ products = [] }: { products?: PublicProduct[] }) {
   const { t } = useLanguage();
+  const beansPick = pickShowcaseProduct(products, "espresso");
+  const pantryPick = pickShowcaseProduct(products, "other", beansPick?.id);
   const [businessName, setBusinessName] = useState("");
   const [city, setCity] = useState("Yogyakarta / Jawa");
   const [monthlyNeed, setMonthlyNeed] = useState("10 - 30 kg / bulan");
@@ -137,6 +147,29 @@ export function WholesalePage() {
             Kirim &amp; Konsultasi via WhatsApp
           </button>
         </form>
+      </div>
+
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 mt-8">
+        <ScrollSlideMiniCards
+          items={[
+            {
+              key: "ws-beans",
+              badge: "Roastery",
+              title: t("Lihat Semua Biji Kopi", "Browse All Coffee Beans"),
+              subtitle: beansPick?.nama_barang || t("House blend & single origin", "House blend & single origin"),
+              imageUrl: beansPick?.image_url,
+              to: "/katalog",
+            },
+            {
+              key: "ws-pantry",
+              badge: t("Bahan", "Pantry"),
+              title: t("Sirup & Bahan Kedai", "Syrups & Cafe Essentials"),
+              subtitle: pantryPick?.nama_barang || t("Sirup, bubuk minuman, & susu", "Syrups, beverage powders & milk"),
+              imageUrl: pantryPick?.image_url,
+              to: "/katalog?brew=other",
+            },
+          ]}
+        />
       </div>
     </section>
   );

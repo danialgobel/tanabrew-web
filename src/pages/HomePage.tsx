@@ -15,6 +15,10 @@ import { ElasticWaveDivider } from "@/components/ElasticWaveDivider";
 import { ProductCard } from "@/components/ProductCard";
 import { ProgressiveImage } from "@/components/ProgressiveImage";
 import { RevealText } from "@/components/RevealText";
+import {
+  ScrollSlideMiniCards,
+  pickShowcaseProduct,
+} from "@/components/ScrollSlideMiniCards";
 
 interface HomePageProps {
   products: PublicProduct[];
@@ -350,7 +354,7 @@ export function HomePage({
       {/* Compact Roastery & Wholesale Strip */}
       <section className="bg-[#DCEADF] text-[#111A14]">
         <ElasticWaveDivider fillColor="#F4F7F3" waveEdge="top" />
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 space-y-6">
           <div className="rounded-2xl bg-white border border-[#00381E]/15 p-6 sm:p-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <RevealText className="max-w-xl space-y-2">
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00512C]">
@@ -390,6 +394,31 @@ export function HomePage({
               </Link>
             </div>
           </div>
+
+          {(() => {
+            const leftPick = pickShowcaseProduct(products, "espresso");
+            const rightPick = pickShowcaseProduct(products, "filter", leftPick?.id);
+            const cards = [
+              leftPick && {
+                key: `b2b-left-${leftPick.id}`,
+                badge: "Espresso",
+                title: leftPick.nama_barang,
+                subtitle: leftPick.origin_region || t("Lihat detail kopi", "View coffee details"),
+                imageUrl: leftPick.image_url,
+                to: `/produk/${leftPick.id}`,
+              },
+              rightPick && {
+                key: `b2b-right-${rightPick.id}`,
+                badge: "Filter",
+                title: rightPick.nama_barang,
+                subtitle: rightPick.origin_region || t("Lihat detail kopi", "View coffee details"),
+                imageUrl: rightPick.image_url,
+                to: `/produk/${rightPick.id}`,
+              },
+            ].filter((c): c is NonNullable<typeof c> => Boolean(c));
+
+            return cards.length > 0 ? <ScrollSlideMiniCards items={cards} /> : null;
+          })()}
         </div>
       </section>
     </div>

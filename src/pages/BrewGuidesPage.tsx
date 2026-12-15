@@ -1,6 +1,11 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { RevealText } from "@/components/RevealText";
+import {
+  ScrollSlideMiniCards,
+  pickShowcaseProduct,
+} from "@/components/ScrollSlideMiniCards";
+import type { PublicProduct } from "@/lib/storeApi";
 import { useLanguage } from "@/lib/i18n";
 
 const RECIPES = [
@@ -46,8 +51,10 @@ const RECIPES = [
   },
 ];
 
-export function BrewGuidesPage() {
+export function BrewGuidesPage({ products = [] }: { products?: PublicProduct[] }) {
   const { t } = useLanguage();
+  const filterPick = pickShowcaseProduct(products, "filter");
+  const espressoPick = pickShowcaseProduct(products, "espresso", filterPick?.id);
   return (
     <section className="bg-[#F4F7F3] text-[#111A14] py-8 sm:py-12">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-8">
@@ -94,6 +101,27 @@ export function BrewGuidesPage() {
             </RevealText>
           ))}
         </div>
+
+        <ScrollSlideMiniCards
+          items={[
+            {
+              key: "brew-filter",
+              badge: "Filter",
+              title: t("Koleksi Kopi Filter", "Filter Coffee Beans"),
+              subtitle: filterPick?.nama_barang || t("Cocok untuk V60 & pour over", "Ideal for V60 & pour over"),
+              imageUrl: filterPick?.image_url,
+              to: "/katalog?brew=filter",
+            },
+            {
+              key: "brew-espresso",
+              badge: "Espresso",
+              title: t("Koleksi Kopi Espresso", "Espresso Coffee Beans"),
+              subtitle: espressoPick?.nama_barang || t("Cocok untuk shot & kopi susu", "Ideal for espresso & milk"),
+              imageUrl: espressoPick?.image_url,
+              to: "/katalog?brew=espresso",
+            },
+          ]}
+        />
 
         <div className="pt-2">
           <Link

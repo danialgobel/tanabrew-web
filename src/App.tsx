@@ -119,8 +119,8 @@ function AppRoutes({
               />
             }
           />
-          <Route path="/panduan-seduh" element={<BrewGuidesPage />} />
-          <Route path="/wholesale" element={<WholesalePage />} />
+          <Route path="/panduan-seduh" element={<BrewGuidesPage products={products} />} />
+          <Route path="/wholesale" element={<WholesalePage products={products} />} />
           <Route path="/tentang" element={<AboutLocationsPage />} />
           <Route path="/tanya-jawab" element={<FaqPage />} />
           <Route path="/privasi" element={<PrivacyPage />} />
