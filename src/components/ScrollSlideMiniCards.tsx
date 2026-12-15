@@ -68,15 +68,13 @@ export function ScrollSlideMiniCards({
           }
         }
       },
-      { rootMargin: "80px 0px 80px 0px", threshold: 0.05 }
+      { rootMargin: "0px 0px -40px 0px", threshold: 0.15 }
     );
 
     observer.observe(el);
-    const fallback = window.setTimeout(() => setVisible(true), 950);
 
     return () => {
       observer.disconnect();
-      window.clearTimeout(fallback);
     };
   }, []);
 
@@ -91,8 +89,8 @@ export function ScrollSlideMiniCards({
         {items.slice(0, 2).map((item, idx) => {
           const fromLeft = idx % 2 === 0;
           const hiddenTransform = fromLeft
-            ? "translate3d(-28px, 10px, 0)"
-            : "translate3d(28px, 10px, 0)";
+            ? "translate3d(-48px, 12px, 0)"
+            : "translate3d(48px, 12px, 0)";
 
           return (
             <Link
@@ -102,8 +100,8 @@ export function ScrollSlideMiniCards({
                 opacity: visible ? 1 : 0,
                 transform: visible ? "translate3d(0, 0, 0)" : hiddenTransform,
                 transition:
-                  "transform 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 650ms ease-out",
-                transitionDelay: `${idx * 110}ms`,
+                  "transform 900ms cubic-bezier(0.22, 1, 0.36, 1), opacity 800ms ease-out",
+                transitionDelay: `${idx * 140}ms`,
               }}
               className="group flex items-center gap-2.5 sm:gap-3.5 rounded-xl sm:rounded-2xl border border-[#00381E]/15 bg-white/95 p-2 sm:p-3 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-[0.96] transition-shadow"
             >
