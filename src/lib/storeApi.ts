@@ -155,6 +155,37 @@ export function trackWebsiteVisit(): void {
 export const formatRupiah = (value: number) =>
   `Rp ${Math.max(0, Number(value) || 0).toLocaleString("id-ID")}`;
 
+/**
+ * Injects Cloudinary responsive sizing & auto quality/format without altering non-Cloudinary URLs.
+ */
+export function getOptimizedImageUrl(
+  url: string,
+  options: { width: number; cropFill?: boolean; quality?: "good" | "best" }
+): string {
+  const clean = (url || "").trim();
+  if (!clean) return "";
+
+  const marker = "/image/upload/";
+  const idx = clean.indexOf(marker);
+  if (!clean.includes("res.cloudinary.com") || idx === -1) {
+    return clean;
+  }
+
+  const prefix = clean.slice(0, idx + marker.length);
+  const rest = clean.slice(idx + marker.length);
+  // Skip if URL already contains explicit transformation segments before version/public_id
+  if (/^[a-z]_[^/]+\//i.test(rest)) {
+    return clean;
+  }
+
+  const quality = options.quality === "best" ? "q_auto:best" : "q_auto:good";
+  const transform = options.cropFill
+    ? `c_fill,g_auto,w_${options.width},h_${options.width},f_auto,${quality}`
+    : `w_${options.width},f_auto,${quality}`;
+
+  return `${prefix}${transform}/${rest}`;
+}
+
 export async function fetchPublicProducts(): Promise<PublicProduct[]> {
   const res = await fetch(getApiEndpoint(), {
     method: "GET",

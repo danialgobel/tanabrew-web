@@ -3,3 +3,8 @@ dist
 .env
 .env.local
 .vercel
+
+*.tsbuildinfo
+
+# Graphify local code graph
+graphify-out/

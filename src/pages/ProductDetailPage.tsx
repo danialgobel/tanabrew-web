@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ChevronDown, Check, Minus, Plus } from "lucide-react";
+import { ArrowLeft, ChevronDown, Check, Minus, Plus, ZoomIn, X } from "lucide-react";
 import {
   formatRupiah,
+  getOptimizedImageUrl,
   GRIND_OPTIONS,
   inferBrewCategory,
   isCoffeeBeanProduct,
   type PublicProduct,
 } from "@/lib/storeApi";
 import { useLanguage } from "@/lib/i18n";
+import { ProgressiveImage } from "@/components/ProgressiveImage";
 
 interface ProductDetailPageProps {
   products: PublicProduct[];
@@ -36,12 +38,27 @@ export function ProductDetailPage({
   const [grind, setGrind] = useState<string>(GRIND_OPTIONS[0].value);
   const [qty, setQty] = useState(1);
   const [notesOpen, setNotesOpen] = useState(true);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   useEffect(() => {
     setSelectedVariantIdx(0);
     setGrind(GRIND_OPTIONS[0].value);
     setQty(1);
+    setLightboxOpen(false);
   }, [id]);
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [lightboxOpen]);
 
   if (loading) {
     return (
@@ -120,22 +137,34 @@ export function ProductDetailPage({
         </Link>
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start">
-          {/* 1:1 on desktop, compact 16:10 on mobile so price & CTA stay visible */}
+          {/* Strict 1:1 square on all screen sizes + tap to open high-res Lightbox */}
           <div className="md:col-span-6">
-            <div className="aspect-[16/10] max-h-56 sm:max-h-64 md:max-h-none md:aspect-square w-full overflow-hidden rounded-2xl bg-[#EAE5DC]">
+            <div className="relative aspect-square w-full max-w-[300px] sm:max-w-[380px] md:max-w-none mx-auto overflow-hidden rounded-2xl bg-[#EAE5DC]">
               {product.image_url ? (
-                <img
-                  src={product.image_url}
-                  alt={product.nama_barang}
-                  className="h-full w-full object-cover"
-                />
+                <button
+                  type="button"
+                  onClick={() => setLightboxOpen(true)}
+                  aria-label={t(`Perbesar foto ${product.nama_barang}`, `Zoom ${product.nama_barang} photo`)}
+                  className="group relative block h-full w-full cursor-zoom-in focus:outline-none"
+                >
+                  <ProgressiveImage
+                    src={getOptimizedImageUrl(product.image_url, { width: 1200, cropFill: true, quality: "best" })}
+                    alt={product.nama_barang}
+                    priority
+                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  />
+                  <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-[#111A14] shadow-sm">
+                    <ZoomIn size={14} />
+                    <span>{t("Lihat Foto", "Zoom")}</span>
+                  </span>
+                </button>
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-center p-8 text-center">
                   <p className="font-display text-2xl text-[#00381E]">
                     {product.nama_barang}
                   </p>
                   <span className="mt-2 text-xs text-[#3E5244]">
-                    Foto produk belum diunggah
+                    {t("Foto produk belum diunggah", "Product photo not uploaded yet")}
                   </span>
                 </div>
               )}
@@ -356,6 +385,38 @@ export function ProductDetailPage({
           </div>
         </div>
       </div>
+
+      {/* High-resolution Lightbox Zoom Modal */}
+      <AnimatePresence>
+        {lightboxOpen && product.image_url && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t(`Foto penuh ${product.nama_barang}`, `Full photo of ${product.nama_barang}`)}
+            onClick={() => setLightboxOpen(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#111A14]/95 p-4"
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(false)}
+              aria-label={t("Tutup foto", "Close photo")}
+              className="absolute right-4 top-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 transition-colors"
+            >
+              <X size={20} />
+            </button>
+            <img
+              src={getOptimizedImageUrl(product.image_url, { width: 1600, quality: "best" })}
+              alt={product.nama_barang}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[88vh] max-w-[94vw] rounded-xl object-contain shadow-2xl"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

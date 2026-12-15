@@ -2,6 +2,7 @@ import { memo, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
   formatRupiah,
+  getOptimizedImageUrl,
   getProductStartingPrice,
   getProductWeightSummary,
   inferBrewCategory,
@@ -9,6 +10,7 @@ import {
   type PublicProduct,
 } from "@/lib/storeApi";
 import { useLanguage } from "@/lib/i18n";
+import { ProgressiveImage } from "@/components/ProgressiveImage";
 
 interface ProductCardProps {
   product: PublicProduct;
@@ -95,10 +97,10 @@ export const ProductCard = memo(function ProductCard({
         className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#EAE5DC] block shrink-0"
       >
         {product.image_url ? (
-          <img
-            src={product.image_url}
+          <ProgressiveImage
+            src={getOptimizedImageUrl(product.image_url, { width: 520, cropFill: true, quality: "good" })}
             alt={product.nama_barang}
-            loading="lazy"
+            priority={index < 4}
             className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
           />
         ) : (

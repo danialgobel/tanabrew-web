@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -16,13 +16,37 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { CookieBanner } from "@/components/CookieBanner";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { LanguageProvider, useLanguage } from "@/lib/i18n";
-import { HomePage } from "@/pages/HomePage";
-import { CatalogPage } from "@/pages/CatalogPage";
-import { ProductDetailPage } from "@/pages/ProductDetailPage";
-import { BrewGuidesPage } from "@/pages/BrewGuidesPage";
-import { WholesalePage } from "@/pages/WholesalePage";
-import { AboutLocationsPage } from "@/pages/AboutLocationsPage";
-import { FaqPage, PrivacyPage, ReturnPolicyPage } from "@/pages/InfoPages";
+
+// Route-level code splitting (Lazy Pages) to keep initial load light
+const HomePage = lazy(() => import("@/pages/HomePage").then((m) => ({ default: m.HomePage })));
+const CatalogPage = lazy(() => import("@/pages/CatalogPage").then((m) => ({ default: m.CatalogPage })));
+const ProductDetailPage = lazy(() =>
+  import("@/pages/ProductDetailPage").then((m) => ({ default: m.ProductDetailPage }))
+);
+const BrewGuidesPage = lazy(() =>
+  import("@/pages/BrewGuidesPage").then((m) => ({ default: m.BrewGuidesPage }))
+);
+const WholesalePage = lazy(() =>
+  import("@/pages/WholesalePage").then((m) => ({ default: m.WholesalePage }))
+);
+const AboutLocationsPage = lazy(() =>
+  import("@/pages/AboutLocationsPage").then((m) => ({ default: m.AboutLocationsPage }))
+);
+const FaqPage = lazy(() => import("@/pages/InfoPages").then((m) => ({ default: m.FaqPage })));
+const PrivacyPage = lazy(() =>
+  import("@/pages/InfoPages").then((m) => ({ default: m.PrivacyPage }))
+);
+const ReturnPolicyPage = lazy(() =>
+  import("@/pages/InfoPages").then((m) => ({ default: m.ReturnPolicyPage }))
+);
+
+function PageLoader() {
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div className="h-48 w-full rounded-2xl bg-[#DCEADF]/40 animate-pulse" />
+    </div>
+  );
+}
 
 function AppRoutes({
   products,
@@ -58,60 +82,62 @@ function AppRoutes({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
     >
-      <Routes location={location}>
-        <Route
-          path="/"
-          element={
-            <HomePage
-              products={products}
-              loading={loading}
-              error={error}
-              onRetry={loadProducts}
-              onQuickAdd={onQuickAdd}
-            />
-          }
-        />
-        <Route
-          path="/katalog"
-          element={
-            <CatalogPage
-              products={products}
-              loading={loading}
-              error={error}
-              onRetry={loadProducts}
-              onQuickAdd={onQuickAdd}
-            />
-          }
-        />
-        <Route
-          path="/produk/:id"
-          element={
-            <ProductDetailPage
-              products={products}
-              loading={loading}
-              onAddToCart={onAddToCart}
-            />
-          }
-        />
-        <Route path="/panduan-seduh" element={<BrewGuidesPage />} />
-        <Route path="/wholesale" element={<WholesalePage />} />
-        <Route path="/tentang" element={<AboutLocationsPage />} />
-        <Route path="/tanya-jawab" element={<FaqPage />} />
-        <Route path="/privasi" element={<PrivacyPage />} />
-        <Route path="/kebijakan-retur" element={<ReturnPolicyPage />} />
-        <Route
-          path="*"
-          element={
-            <HomePage
-              products={products}
-              loading={loading}
-              error={error}
-              onRetry={loadProducts}
-              onQuickAdd={onQuickAdd}
-            />
-          }
-        />
-      </Routes>
+      <Suspense fallback={<PageLoader />}>
+        <Routes location={location}>
+          <Route
+            path="/"
+            element={
+              <HomePage
+                products={products}
+                loading={loading}
+                error={error}
+                onRetry={loadProducts}
+                onQuickAdd={onQuickAdd}
+              />
+            }
+          />
+          <Route
+            path="/katalog"
+            element={
+              <CatalogPage
+                products={products}
+                loading={loading}
+                error={error}
+                onRetry={loadProducts}
+                onQuickAdd={onQuickAdd}
+              />
+            }
+          />
+          <Route
+            path="/produk/:id"
+            element={
+              <ProductDetailPage
+                products={products}
+                loading={loading}
+                onAddToCart={onAddToCart}
+              />
+            }
+          />
+          <Route path="/panduan-seduh" element={<BrewGuidesPage />} />
+          <Route path="/wholesale" element={<WholesalePage />} />
+          <Route path="/tentang" element={<AboutLocationsPage />} />
+          <Route path="/tanya-jawab" element={<FaqPage />} />
+          <Route path="/privasi" element={<PrivacyPage />} />
+          <Route path="/kebijakan-retur" element={<ReturnPolicyPage />} />
+          <Route
+            path="*"
+            element={
+              <HomePage
+                products={products}
+                loading={loading}
+                error={error}
+                onRetry={loadProducts}
+                onQuickAdd={onQuickAdd}
+              />
+            }
+          />
+        </Routes>
+      </Suspense>
     </motion.div>
   );
 }

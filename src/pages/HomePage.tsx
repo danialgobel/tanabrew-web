@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import {
   formatRupiah,
+  getOptimizedImageUrl,
   getProductStartingPrice,
   inferBrewCategory,
   WHATSAPP_NUMBER,
@@ -12,6 +13,7 @@ import {
 import { useLanguage } from "@/lib/i18n";
 import { ElasticWaveDivider } from "@/components/ElasticWaveDivider";
 import { ProductCard } from "@/components/ProductCard";
+import { ProgressiveImage } from "@/components/ProgressiveImage";
 import { RevealText } from "@/components/RevealText";
 
 interface HomePageProps {
@@ -195,10 +197,10 @@ export function HomePage({
                 <Link to={col.to} className="group block">
                   <div className="relative aspect-square w-full overflow-hidden rounded-lg sm:rounded-xl bg-[#EAE5DC]">
                     {col.img ? (
-                      <img
-                        src={col.img}
+                      <ProgressiveImage
+                        src={getOptimizedImageUrl(col.img, { width: 520, cropFill: true, quality: "good" })}
                         alt={col.title}
-                        loading="lazy"
+                        priority
                         className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                       />
                     ) : (
