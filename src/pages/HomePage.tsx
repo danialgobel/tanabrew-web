@@ -109,9 +109,9 @@ export function HomePage({
 
   return (
     <div>
-      {/* Editorial Split Hero (Full-width dark green left/bottom, uncropped crisp 16:9 photo right/top) */}
-      <section className="relative w-full flex flex-col justify-between overflow-hidden bg-[#002614] text-white">
-        {/* Mobile: Full 16:9 uncropped photo on top */}
+      {/* Editorial Hero: Full-bleed 21:9 on Desktop, Split 16:9 on Mobile */}
+      <section className="relative w-full flex flex-col justify-between overflow-hidden bg-[#002614] text-white lg:aspect-[21/9] lg:max-h-[780px]">
+        {/* Mobile/Tablet: Full 16:9 uncropped photo on top */}
         <div className="relative aspect-[16/9] w-full overflow-hidden lg:hidden">
           <img
             src="/images/hero-roastery.webp"
@@ -123,10 +123,21 @@ export function HomePage({
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#002614] to-transparent" />
         </div>
 
-        {/* Desktop & Mobile Content Container */}
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-4 pb-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
-          <div className="grid grid-cols-1 lg:grid-cols-12 lg:items-center lg:gap-10">
-            <div className="lg:col-span-5 space-y-4">
+        {/* Desktop: Full-bleed 21:9 uncropped background with light left green gradient */}
+        <div aria-hidden="true" className="hidden lg:block absolute inset-0">
+          <img
+            src="/images/hero-roastery-desktop.webp"
+            alt={t("Seduhan kopi specialty dan biji kopi sangrai Tanabrew", "Specialty coffee brewing and roasted beans at Tanabrew")}
+            fetchPriority="high"
+            decoding="async"
+            className="h-full w-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#001F10]/85 via-[#002614]/45 via-40% to-transparent" />
+        </div>
+
+        {/* Text & CTA Overlay */}
+        <div className="relative z-10 mx-auto w-full max-w-7xl flex-1 flex flex-col justify-center px-4 pt-4 pb-10 sm:px-6 sm:py-10 lg:px-8 lg:py-14">
+          <div className="max-w-xl space-y-4">
             <motion.p
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -176,25 +187,11 @@ export function HomePage({
                 {t("Suplai Kafe (B2B)", "Wholesale (B2B)")}
               </Link>
             </motion.div>
-            </div>
-
-            {/* Desktop: Full 16:9 uncropped crisp photo on the right */}
-            <div className="hidden lg:block lg:col-span-7">
-              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-white/15 shadow-2xl">
-                <img
-                  src="/images/hero-roastery.webp"
-                  alt={t("Seduhan kopi specialty dan biji kopi sangrai Tanabrew", "Specialty coffee brewing and roasted beans at Tanabrew")}
-                  fetchPriority="high"
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            </div>
           </div>
         </div>
 
         <div className="relative z-10">
-          <ElasticWaveDivider fillColor="#F4F7F3" />
+          <ElasticWaveDivider fillColor="#F4F7F3" className="lg:-mt-6" />
         </div>
       </section>
 
