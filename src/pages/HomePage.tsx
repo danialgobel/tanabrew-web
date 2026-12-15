@@ -109,10 +109,10 @@ export function HomePage({
 
   return (
     <div>
-      {/* Compact Editorial Hero */}
-      <section className="relative flex flex-col justify-between overflow-hidden bg-[#002614] text-white sm:aspect-[16/9] sm:max-h-[92svh]">
-        {/* Mobile: Full 16:9 uncropped photo on top so text & products never clash */}
-        <div className="relative aspect-[16/9] w-full overflow-hidden sm:hidden">
+      {/* Editorial Split Hero (Full-width dark green left/bottom, uncropped crisp 16:9 photo right/top) */}
+      <section className="relative w-full flex flex-col justify-between overflow-hidden bg-[#002614] text-white">
+        {/* Mobile: Full 16:9 uncropped photo on top */}
+        <div className="relative aspect-[16/9] w-full overflow-hidden lg:hidden">
           <img
             src="/images/hero-roastery.webp"
             alt={t("Seduhan kopi specialty dan biji kopi sangrai Tanabrew", "Specialty coffee brewing and roasted beans at Tanabrew")}
@@ -123,20 +123,10 @@ export function HomePage({
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#002614] to-transparent" />
         </div>
 
-        {/* Tablet & Desktop: Full-bleed 16:9 background with crisp clear right side & dark readable left side */}
-        <div aria-hidden="true" className="hidden sm:block absolute inset-0">
-          <img
-            src="/images/hero-roastery.webp"
-            alt={t("Seduhan kopi specialty dan biji kopi sangrai Tanabrew", "Specialty coffee brewing and roasted beans at Tanabrew")}
-            fetchPriority="high"
-            decoding="async"
-            className="h-full w-full object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#001F10]/95 via-[#002614]/75 via-45% to-transparent" />
-        </div>
-
-        <div className="relative z-10 mx-auto w-full max-w-7xl flex-1 flex flex-col justify-center px-4 pt-4 pb-10 sm:px-6 sm:py-16 lg:px-8">
-          <div className="max-w-2xl space-y-4">
+        {/* Desktop & Mobile Content Container */}
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-4 pb-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
+          <div className="grid grid-cols-1 lg:grid-cols-12 lg:items-center lg:gap-10">
+            <div className="lg:col-span-5 space-y-4">
             <motion.p
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -150,7 +140,7 @@ export function HomePage({
               initial={{ opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.2, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display text-[clamp(2.2rem,5.5vw,4.3rem)] font-normal tracking-tight leading-[1.16] pb-1 text-white"
+              className="font-display text-[clamp(2rem,4vw,3.4rem)] font-normal tracking-tight leading-[1.14] pb-1 text-white"
             >
               {t("Kopi segar pilihan dari roastery kami", "Freshly roasted beans from our roastery")}
             </motion.h1>
@@ -186,11 +176,25 @@ export function HomePage({
                 {t("Suplai Kafe (B2B)", "Wholesale (B2B)")}
               </Link>
             </motion.div>
+            </div>
+
+            {/* Desktop: Full 16:9 uncropped crisp photo on the right */}
+            <div className="hidden lg:block lg:col-span-7">
+              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-white/15 shadow-2xl">
+                <img
+                  src="/images/hero-roastery.webp"
+                  alt={t("Seduhan kopi specialty dan biji kopi sangrai Tanabrew", "Specialty coffee brewing and roasted beans at Tanabrew")}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </div>
           </div>
         </div>
 
         <div className="relative z-10">
-          <ElasticWaveDivider fillColor="#F4F7F3" className="sm:!mt-0 sm:-mb-px" />
+          <ElasticWaveDivider fillColor="#F4F7F3" />
         </div>
       </section>
 
