@@ -90,7 +90,7 @@ export const ProductCard = memo(function ProductCard({
     <article
       ref={cardRef}
       style={{ transitionDelay: `${staggerMs}ms` }}
-      className={`reveal-block group flex h-full flex-col ${outOfStock ? "opacity-75" : ""}`}
+      className={`reveal-block group flex h-full flex-col rounded-2xl border border-[#00381E]/10 bg-white/95 p-2 sm:p-2.5 shadow-sm hover:shadow-md transition-all duration-200 active:scale-[0.97] ${outOfStock ? "opacity-75" : ""}`}
     >
       <Link
         to={`/produk/${product.id}`}

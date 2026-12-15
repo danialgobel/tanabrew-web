@@ -196,8 +196,18 @@ export function HomePage({
       </section>
 
       {/* Brew Category Showcase — 3 compact centered columns on Mobile (no horizontal swipe!) */}
-      <section className="bg-[#F4F7F3] text-[#111A14] pt-6 pb-10 sm:pt-8 sm:pb-12">
-        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
+      <section className="relative overflow-hidden bg-[#F4F7F3] text-[#111A14] pt-6 pb-10 sm:pt-10 sm:pb-14">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <img
+            src="/images/bg-brew-methods.webp"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover object-center opacity-75"
+          />
+          <div className="absolute inset-0 bg-[#F4F7F3]/45" />
+        </div>
+        <div className="relative z-10 mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
           <RevealText>
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00512C]">
               {t("Pilih Sesuai Cara Seduh", "Shop by Brew Method")}
@@ -210,7 +220,10 @@ export function HomePage({
           <div className="grid grid-cols-3 gap-2.5 sm:gap-6">
             {brewCollections.map((col, idx) => (
               <RevealText key={col.key} delay={idx * 0.1}>
-                <Link to={col.to} className="group block">
+                <Link
+                  to={col.to}
+                  className="group block rounded-xl sm:rounded-2xl border border-[#00381E]/10 bg-white/95 p-1.5 sm:p-3 shadow-sm hover:shadow-md active:scale-[0.96] transition-all duration-200"
+                >
                   <div className="relative aspect-square w-full overflow-hidden rounded-lg sm:rounded-xl bg-[#EAE5DC]">
                     {col.img ? (
                       <ProgressiveImage
@@ -263,9 +276,19 @@ export function HomePage({
       </section>
 
       {/* Featured Products Preview */}
-      <section className="bg-[#F4F7F3] text-[#111A14] pt-4 pb-12 sm:pt-6 sm:pb-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-t border-[#00381E]/10 pt-8">
+      <section className="relative overflow-hidden border-t border-[#00381E]/10 bg-[#F4F7F3] text-[#111A14] pt-8 pb-12 sm:pt-12 sm:pb-16">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <img
+            src="/images/bg-featured-stock.webp"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover object-center opacity-75"
+          />
+          <div className="absolute inset-0 bg-[#F4F7F3]/50" />
+        </div>
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <RevealText>
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00512C]">
                 {t("Katalog Pilihan", "Featured Roasts")}
