@@ -117,7 +117,7 @@ export function HomePage({
             alt={t("Seduhan kopi specialty dan biji kopi sangrai Tanabrew", "Specialty coffee brewing and roasted beans at Tanabrew")}
             fetchPriority="high"
             decoding="async"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover object-[68%_center] sm:object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#002614]/92 via-[#00381E]/75 to-[#002614]/45" />
         </div>
