@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Search, RefreshCw, AlertCircle, Package } from "lucide-react";
+import { Search, RefreshCw, AlertCircle, Package, X } from "lucide-react";
 import { inferBrewCategory, type PublicProduct } from "@/lib/storeApi";
 import { useLanguage } from "@/lib/i18n";
 import { ProductCard } from "@/components/ProductCard";
@@ -26,7 +26,12 @@ export function CatalogPage({
   const activeBrew = searchParams.get("brew") || "semua";
   const [searchQuery, setSearchQuery] = useState("");
   const [inStockOnly, setInStockOnly] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(16);
   const { t } = useLanguage();
+
+  useEffect(() => {
+    setVisibleCount(16);
+  }, [activeBrew, inStockOnly, searchQuery]);
 
   const brewTabs = [
     { key: "semua", label: t("Semua", "All") },
@@ -91,8 +96,18 @@ export function CatalogPage({
                 placeholder={t("Cari nama kopi, asal, atau bahan...", "Search coffee, origin, or syrups...")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full min-h-[44px] rounded-xl border border-[#00381E]/25 bg-white pl-10 pr-4 text-sm text-[#111A14] placeholder:text-[#3E5244]/75"
+                className="w-full min-h-[44px] rounded-xl border border-[#00381E]/25 bg-white pl-10 pr-10 text-sm text-[#111A14] placeholder:text-[#3E5244]/75"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label={t("Hapus pencarian", "Clear search")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-[#3E5244] hover:bg-[#DCEADF]/60"
+                >
+                  <X size={15} />
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -191,15 +206,31 @@ export function CatalogPage({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-            {filteredProducts.map((product, index) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                index={index}
-                onQuickAdd={onQuickAdd}
-              />
-            ))}
+          <div className="space-y-8">
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+              {filteredProducts.slice(0, visibleCount).map((product, index) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  index={index}
+                  onQuickAdd={onQuickAdd}
+                />
+              ))}
+            </div>
+            {filteredProducts.length > visibleCount && (
+              <div className="flex justify-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + 16)}
+                  className="min-h-[44px] rounded-lg border border-[#00381E]/25 bg-white px-6 py-2.5 text-sm font-semibold text-[#00381E] hover:bg-[#DCEADF]/50 transition-colors"
+                >
+                  {t(
+                    `Muat Lebih Banyak (${filteredProducts.length - visibleCount} lagi)`,
+                    `Load More (${filteredProducts.length - visibleCount} more)`
+                  )}
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>

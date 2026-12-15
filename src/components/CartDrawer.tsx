@@ -19,6 +19,18 @@ interface CartDrawerProps {
   onClearCart: () => void;
 }
 
+const PROFILE_STORAGE_KEY = "tanabrew_checkout_profile_v1";
+
+function loadSavedProfile() {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(PROFILE_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, string>) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function CartDrawer({
   open,
   items,
@@ -28,9 +40,16 @@ export function CartDrawer({
   onClearCart,
 }: CartDrawerProps) {
   const { t } = useLanguage();
-  const [customerName, setCustomerName] = useState("");
-  const [customerPhone, setCustomerPhone] = useState("");
-  const [customerAddress, setCustomerAddress] = useState("");
+  const savedProfile = loadSavedProfile();
+  const [customerName, setCustomerName] = useState(() => savedProfile?.name || "");
+  const [customerPhone, setCustomerPhone] = useState(() => savedProfile?.phone || "");
+  const [customerAddress, setCustomerAddress] = useState(() => savedProfile?.address || "");
+  const [deliveryMethod, setDeliveryMethod] = useState<"delivery" | "pickup">(() =>
+    savedProfile?.deliveryMethod === "pickup" ? "pickup" : "delivery"
+  );
+  const [pickupHub, setPickupHub] = useState<"Yogyakarta" | "Lombok">(() =>
+    savedProfile?.pickupHub === "Lombok" ? "Lombok" : "Yogyakarta"
+  );
   const [notes, setNotes] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -39,6 +58,23 @@ export function CartDrawer({
     orderCode?: string;
     waUrl: string;
   } | null>(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        PROFILE_STORAGE_KEY,
+        JSON.stringify({
+          name: customerName,
+          phone: customerPhone,
+          address: customerAddress,
+          deliveryMethod,
+          pickupHub,
+        })
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [customerName, customerPhone, customerAddress, deliveryMethod, pickupHub]);
 
   useEffect(() => {
     if (!open) return;
@@ -70,21 +106,31 @@ export function CartDrawer({
 
     const cleanName = customerName.trim();
     const cleanPhone = customerPhone.trim();
+    const phoneDigits = cleanPhone.replace(/\D/g, "");
 
     if (items.length === 0) {
-      setFormError("Tambahkan minimal satu produk sebelum mengirim pesanan.");
+      setFormError(t("Tambahkan minimal satu produk sebelum mengirim pesanan.", "Add at least one product before submitting your order."));
       return;
     }
     if (!cleanName || !cleanPhone) {
-      setFormError("Nama dan nomor WhatsApp aktif wajib diisi.");
+      setFormError(t("Nama dan nomor WhatsApp aktif wajib diisi.", "Name and active WhatsApp number are required."));
       return;
     }
+    if (phoneDigits.length < 9 || phoneDigits.length > 15) {
+      setFormError(t("Format nomor WhatsApp tidak valid (contoh: 081234567890).", "Invalid WhatsApp number format (e.g. 081234567890)."));
+      return;
+    }
+
+    const finalAddress =
+      deliveryMethod === "pickup"
+        ? `[Ambil di Roastery - ${pickupHub}]`
+        : customerAddress.trim();
 
     setSubmitting(true);
     const orderPayload = {
       customer_name: cleanName,
       customer_phone: cleanPhone,
-      customer_address: customerAddress.trim(),
+      customer_address: finalAddress,
       notes: notes.trim(),
       company_website: honeypot,
       items: items.map((item) => ({
@@ -325,18 +371,72 @@ export function CartDrawer({
                     </div>
 
                     <div>
-                      <label htmlFor="order-address" className="block text-xs font-semibold text-[#111A14] mb-1">
-                        Alamat Pengiriman (opsional)
-                      </label>
-                      <input
-                        id="order-address"
-                        type="text"
-                        placeholder="Kota, kecamatan, atau alamat lengkap"
-                        value={customerAddress}
-                        onChange={(e) => setCustomerAddress(e.target.value)}
-                        className="w-full min-h-[42px] rounded-xl border border-[#00381E]/25 bg-white px-3 py-2 text-sm text-[#111A14] placeholder:text-[#3E5244]/70"
-                      />
+                      <span className="block text-xs font-semibold text-[#111A14] mb-1.5">
+                        {t("Metode Penerimaan", "Delivery Method")}
+                      </span>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setDeliveryMethod("delivery")}
+                          className={`min-h-[40px] rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                            deliveryMethod === "delivery"
+                              ? "border-[#00381E] bg-[#00381E] text-white"
+                              : "border-[#00381E]/25 bg-white text-[#111A14] hover:bg-[#DCEADF]/40"
+                          }`}
+                        >
+                          {t("Kirim ke Alamat", "Deliver to Address")}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeliveryMethod("pickup")}
+                          className={`min-h-[40px] rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                            deliveryMethod === "pickup"
+                              ? "border-[#00381E] bg-[#00381E] text-white"
+                              : "border-[#00381E]/25 bg-white text-[#111A14] hover:bg-[#DCEADF]/40"
+                          }`}
+                        >
+                          {t("Ambil di Roastery", "Self Pickup")}
+                        </button>
+                      </div>
                     </div>
+
+                    {deliveryMethod === "pickup" ? (
+                      <div>
+                        <span className="block text-xs font-semibold text-[#111A14] mb-1.5">
+                          {t("Pilih Lokasi Pengambilan", "Select Pickup Hub")}
+                        </span>
+                        <div className="grid grid-cols-2 gap-2">
+                          {(["Yogyakarta", "Lombok"] as const).map((hub) => (
+                            <button
+                              key={hub}
+                              type="button"
+                              onClick={() => setPickupHub(hub)}
+                              className={`min-h-[38px] rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                                pickupHub === hub
+                                  ? "border-[#00512C] bg-[#DCEADF] text-[#00381E]"
+                                  : "border-[#00381E]/20 bg-white text-[#3E5244]"
+                              }`}
+                            >
+                              {hub}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <div>
+                        <label htmlFor="order-address" className="block text-xs font-semibold text-[#111A14] mb-1">
+                          {t("Alamat Pengiriman (opsional)", "Shipping Address (optional)")}
+                        </label>
+                        <input
+                          id="order-address"
+                          type="text"
+                          placeholder={t("Kota, kecamatan, atau alamat lengkap", "City, district, or full address")}
+                          value={customerAddress}
+                          onChange={(e) => setCustomerAddress(e.target.value)}
+                          className="w-full min-h-[42px] rounded-xl border border-[#00381E]/25 bg-white px-3 py-2 text-sm text-[#111A14] placeholder:text-[#3E5244]/70"
+                        />
+                      </div>
+                    )}
 
                     <div>
                       <label htmlFor="order-notes" className="block text-xs font-semibold text-[#111A14] mb-1">
@@ -364,6 +464,12 @@ export function CartDrawer({
                     {formatRupiah(totalEstimated)}
                   </span>
                 </div>
+                <p className="text-[11px] leading-relaxed text-[#3E5244]">
+                  {t(
+                    "Harga belum termasuk ongkir. Admin akan mengonfirmasi ongkir dan rincian pembayaran lewat WhatsApp.",
+                    "Price excludes shipping. Our admin will confirm shipping cost and payment details via WhatsApp."
+                  )}
+                </p>
                 <button
                   type="submit"
                   form="wa-order-form"

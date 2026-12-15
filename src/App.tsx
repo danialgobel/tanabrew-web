@@ -1,6 +1,7 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { CheckCircle2 } from "lucide-react";
 import {
   fetchPublicProducts,
   formatRupiah,
@@ -149,6 +150,8 @@ function AppShell() {
   const [error, setError] = useState<string | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [cartToast, setCartToast] = useState<{ title: string } | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   const loadProducts = useCallback(async () => {
     setLoading(true);
@@ -198,7 +201,11 @@ function AppShell() {
         }
         return [...prev, { product, jumlah: qty, grind, variantLabel, unitPrice }];
       });
-      setCartOpen(true);
+      setCartToast({ title: product.nama_barang });
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = window.setTimeout(() => {
+        setCartToast(null);
+      }, 3600);
     },
     []
   );
@@ -286,6 +293,39 @@ function AppShell() {
         <Footer />
         <CookieBanner />
         <FloatingWhatsApp hasMobileCartBar={cartCount > 0 && !cartOpen} />
+
+        <AnimatePresence>
+          {cartToast && !cartOpen && (
+            <motion.div
+              key="cart-toast"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 12 }}
+              transition={{ duration: 0.25 }}
+              className="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-sm rounded-xl border border-[#00381E]/25 bg-[#00381E] px-4 py-3 text-white shadow-2xl flex items-center justify-between gap-3"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <CheckCircle2 size={18} className="text-[#D98A2B] shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-xs font-bold truncate">{cartToast.title}</p>
+                  <p className="text-[11px] text-[#DCEADF]">
+                    {t("Ditambahkan ke keranjang", "Added to cart")}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setCartToast(null);
+                  setCartOpen(true);
+                }}
+                className="shrink-0 rounded-lg bg-[#D98A2B] px-3 py-1.5 text-xs font-bold text-[#111A14] hover:brightness-95"
+              >
+                {t("Lihat", "View")}
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {cartCount > 0 && !cartOpen && (
           <div className="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#00381E]/20 bg-[#00381E] px-4 py-3 text-white shadow-2xl">
